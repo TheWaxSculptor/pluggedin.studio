@@ -313,6 +313,14 @@ class StudioDashboard {
                                 <textarea id="edit_description" class="w-full bg-transparent border-0 p-0 text-gray-900 dark:text-white font-medium focus:ring-0 resize-none h-24" readonly>${this.studioData.description || ''}</textarea>
                             </div>
 
+                            <fieldset>
+                                <legend class="text-sm font-bold">DAWs available in the room</legend>
+                                <div id="editDAWs" class="dawRow">${window.sessionPlanner.picker({amenities:this.studioData.amenities},true)}</div>
+                            </fieldset>
+                            <div class="flex flex-wrap gap-4 items-center">
+                                <label>Minimum hours <input id="minHours" type="number" class="border w-20 p-2 rounded text-black" disabled min="1" max="8" value="${window.sessionPlanner.info(this.studioData,1).minimum || ''}"></label>
+                                <label><input id="engineerIncluded" type="checkbox" disabled ${this.studioData.amenities?.includes('engineer_included') ? 'checked' : ''}> Engineer included in rate</label>
+                            </div>
                             <div id="saveActionArea" class="hidden flex justify-end">
                                 <button id="saveStudioBtn" class="bg-black dark:bg-white text-white dark:text-black px-8 py-3 rounded-xl font-bold hover:opacity-90 transition-all shadow-xl active:scale-95">
                                     Save Changes
@@ -377,6 +385,13 @@ class StudioDashboard {
         const inputs = ['edit_name', 'edit_location', 'edit_hourly_rate', 'edit_capacity', 'edit_description'];
         const isEditing = document.getElementById('saveActionArea').classList.contains('hidden');
         
+        const min = document.getElementById('minHours');
+        const engineer = document.getElementById('engineerIncluded');
+        min.disabled = engineer.disabled = !isEditing;
+        min.value = window.sessionPlanner.info(this.studioData,1).minimum || '';
+        engineer.checked = this.studioData.amenities?.includes('engineer_included') || false;
+        const picker = document.getElementById('editDAWs');
+        picker.innerHTML = window.sessionPlanner.picker({amenities:this.studioData.amenities}, !isEditing);
         inputs.forEach(id => {
             const el = document.getElementById(id);
             if (el) {
@@ -398,10 +413,16 @@ class StudioDashboard {
             name: document.getElementById('edit_name').value,
             location: document.getElementById('edit_location').value,
             hourly_rate: parseFloat(document.getElementById('edit_hourly_rate').value),
-            capacity: parseInt(document.getElementById('edit_capacity').value),
+            ...('capacity' in this.studioData ? {capacity: Number(document.getElementById('edit_capacity').value)} : {}),
+            amenities: window.sessionPlanner.mergeAmenities(this.studioData.amenities,document.getElementById('editDAWs')),
             description: document.getElementById('edit_description').value
         };
 
+        const min = document.getElementById('minHours');
+        if (!min.reportValidity()) return;
+        updates.amenities = updates.amenities.filter(v => v !== 'engineer_included' && !String(v).startsWith('minimum_hours:'));
+        if (min.value) updates.amenities.push('minimum_hours:' + min.value);
+        if (document.getElementById('engineerIncluded').checked) updates.amenities.push('engineer_included');
         const saveBtn = document.getElementById('saveStudioBtn');
         const originalText = saveBtn.textContent;
 

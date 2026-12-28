@@ -1,12 +1,14 @@
 // Modal functions
 function openWhitepaper() {
     const modal = document.getElementById('whitepaperModal');
+    if (!modal) return;
     modal.classList.add('show');
     document.body.style.overflow = 'hidden';
 }
 
 function closeWhitepaper() {
     const modal = document.getElementById('whitepaperModal');
+    if (!modal) return;
     modal.classList.remove('show');
     document.body.style.overflow = '';
 }
@@ -30,13 +32,6 @@ window.openWhitepaper = openWhitepaper;
 window.closeWhitepaper = closeWhitepaper;
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Ensure all content is visible
-    document.querySelector('.container').style.display = 'block';
-    document.querySelector('.container').style.visibility = 'visible';
-    document.querySelectorAll('.container > *').forEach(el => {
-        el.style.display = el.tagName === 'DIV' ? 'block' : '';
-        el.style.visibility = 'visible';
-    });
     // Loading indicator
     const loader = document.getElementById('page-loader');
     
@@ -51,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hide loader when page is fully loaded
     window.addEventListener('load', () => {
         setTimeout(() => {
-            loader.classList.add('loader-hidden');
+            loader?.classList.add('loader-hidden');
         }, 500); // Small delay for smoother transition
     });
     
@@ -89,13 +84,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
                     'Prefer': 'return=minimal'
                 },
+                signal: AbortSignal.timeout(15000),
                 body: JSON.stringify(studioData)
             });
             
             if (!response.ok) {
-                const errorText = await response.text();
-                console.error('Supabase error response:', errorText);
-                throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+                throw new Error('Registration failed: ' + response.status);
             }
             
             return { success: true };
@@ -145,7 +139,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 status: 'pending'
             };
             
-            const submitButton = studioForm.querySelector('.submit-btn');
+            const submitButton = studioForm.querySelector('button[type="submit"]');
+            if (!submitButton || submitButton.disabled) return;
             const originalText = submitButton.textContent;
             
             // Disable button and show loading state
@@ -243,6 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return regex.test(email);
     }
     
+    if (!emailInput || !subscribeForm || !successMessage) return;
     emailInput.addEventListener('input', () => {
         const email = emailInput.value;
         if (validateEmail(email)) {
@@ -254,11 +250,15 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Initialize EmailJS
     (function() {
-        emailjs.init('WpKgdxlt2TVymbQ1O');
+        window.emailjs?.init('WpKgdxlt2TVymbQ1O');
     })();
 
     subscribeForm.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!window.emailjs) {
+            alert('Newsletter signup is unavailable. Please try again later.');
+            return;
+        }
         const email = emailInput.value;
         
         if (!validateEmail(email)) {

@@ -7,7 +7,7 @@ class AuthManager {
     }
 
     init() {
-        this.client = window.supabaseClient || window.supabase || (window.db && window.db.supabase);
+        this.client = window.supabaseClient || window.db?.supabase || (window.supabase?.auth ? window.supabase : null);
         this.setupEventListeners();
         this.checkAuthState();
         this.checkCookieConsent();
@@ -36,7 +36,7 @@ class AuthManager {
 
     getClient() {
         if (!this.client) {
-            this.client = window.supabaseClient || window.supabase || (window.db && window.db.supabase);
+            this.client = window.supabaseClient || window.db?.supabase || (window.supabase?.auth ? window.supabase : null);
         }
         return this.client;
     }
@@ -75,7 +75,7 @@ class AuthManager {
 
         // ESC key listener for modal
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && !document.getElementById('authModal').classList.contains('hidden')) {
+            if (e.key === 'Escape' && document.getElementById('authModal')?.classList.contains('hidden') === false) {
                 this.hideAuthModal();
             }
         });
@@ -261,6 +261,10 @@ class AuthManager {
         this.updateUIForAuthenticatedUser();
         this.hideAuthModal();
         window.utils?.showNotification('Welcome back!', 'success');
+    }
+
+    getCurrentUser() {
+        return this.currentUser;
     }
 
     isAuthenticated() {
@@ -543,7 +547,10 @@ class AuthManager {
         try {
             const { error } = await this.client.auth.resend({
                 type: 'signup',
-                email: this.currentUser.email
+                email: this.currentUser.email,
+                options: {
+                    emailRedirectTo: window.location.origin + window.location.pathname
+                }
             });
             
             if (error) throw error;

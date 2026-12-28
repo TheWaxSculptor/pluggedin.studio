@@ -20,39 +20,21 @@ class BookingManager {
         });
     }
 
-    async startBookingFlow(studio) {
-        this.selectedStudio = studio;
-        // Fetch external integrations for this studio
-        await this.fetchStudioIntegrations();
+    startBookingFlow(studio) {
+        if (this.submitting) return;
+        if (!window.sessionPlanner.info(studio,1).length) return utils.showNotification('Contact the host for an extended booking.', 'info');
+        const price = Number(studio?.price ?? studio?.hourly_rate ?? studio?.price_per_hour);
+        if (!studio?.id || !Number.isFinite(price) || price <= 0) {
+            utils.showNotification('Contact the studio for a rate before booking.', 'info');
+            return;
+        }
+        this.hideBookingModal();
+        this.selectedStudio = { ...studio, price };
         this.showBookingModal();
     }
 
-    async fetchStudioIntegrations() {
-        try {
-            const tableName = db.getTableName('studio_integrations');
-            const { data, error } = await db.supabase
-                .from(tableName)
-                .select('*')
-                .eq('studio_id', this.selectedStudio.id)
-                .eq('status', 'active');
-            
-            if (data) {
-                this.selectedStudio.integrations = data;
-                // Look for calendly_url in config/credentials
-                const calendly = data.find(i => i.platform === 'calendly');
-                if (calendly) {
-                    // Try to decrypt or parse credentials
-                    try {
-                        const creds = JSON.parse(atob(calendly.credentials));
-                        this.selectedStudio.external_booking_url = creds.calendly_url;
-                    } catch (e) {
-                        console.error('Error parsing calendly credentials', e);
-                    }
-                }
-            }
-        } catch (error) {
-            console.error('Error fetching integrations:', error);
-        }
+    localDay(date = new Date()) {
+        return new Date(date.getTime() - date.getTimezoneOffset()*60000).toISOString().slice(0,10);
     }
 
     showBookingModal() {
@@ -70,6 +52,12 @@ class BookingManager {
             modal.classList.remove('hidden');
         }, 10);
 
+        const params = new URLSearchParams(location.search);
+        const desired = params.get('studio') === String(this.selectedStudio.id) ? Number(params.get('hours')) : 0;
+        const info = window.sessionPlanner.info(this.selectedStudio,desired || 1);
+        const select = document.getElementById('duration');
+        for (const option of select.options) if (option.value) option.disabled = Number(option.value) < info.minimum;
+        if (desired && info.length) select.value = String(info.length);
         this.setupBookingEventListeners();
         this.loadAvailableSlots();
     }
@@ -113,17 +101,22 @@ class BookingManager {
                         </div>
                         
                         <form id="bookingForm" class="space-y-8">
+                            <div class="text-sm">
+                                <div class="dawRow">${window.sessionPlanner.badges(this.selectedStudio) || 'DAWs not listed'}</div>
+                                ${window.sessionPlanner.info(this.selectedStudio).engineer}
+                                <p>${window.sessionPlanner.info(this.selectedStudio).minimum ? window.sessionPlanner.info(this.selectedStudio).minimum+' h minimum' : 'Minimum not listed'}</p>
+                            </div>
                             <!-- Date Selection -->
                             <div class="premium-field-group">
                                 <input type="date" id="bookingDate" required 
                                        class="premium-input" placeholder=" "
-                                       min="${new Date().toISOString().split('T')[0]}">
+                                       min="${this.localDay()}">
                                 <label for="bookingDate" class="premium-label italic">Select Session Date</label>
                             </div>
 
                             <!-- Time Selection -->
                             <div>
-                                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Availability Window</label>
+                                <label class="block text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Request a start time (your local time)</label>
                                 <div id="timeSlots" class="grid grid-cols-3 gap-3">
                                     <div class="col-span-3 text-center text-gray-400 py-10 border-2 border-dashed border-gray-100 dark:border-gray-800 rounded-2xl italic text-sm">
                                         Select a date to unlock session times
@@ -176,7 +169,7 @@ class BookingManager {
                             <div class="flex flex-col gap-3 pt-4">
                                 <button type="submit" id="confirmBooking" 
                                         class="flex-1 bg-black text-white dark:bg-white dark:text-black py-5 rounded-2xl font-black text-lg hover:scale-[1.01] active:scale-[0.99] transition-all shadow-2xl shadow-black/20 uppercase tracking-widest">
-                                    Finalize Booking
+                                    Request Session
                                 </button>
                                 
                                 ${this.selectedStudio.external_booking_url ? `
@@ -217,7 +210,7 @@ class BookingManager {
         // Duration change
         const durationSelect = document.getElementById('duration');
         if (durationSelect) {
-            durationSelect.addEventListener('change', () => this.updateBookingSummary());
+            durationSelect.addEventListener('change', () => this.refreshSlots());
         }
 
         // Protection change
@@ -245,84 +238,62 @@ class BookingManager {
     }
 
     async loadAvailableSlots() {
-        const dateInput = document.getElementById('bookingDate');
-        const timeSlotsContainer = document.getElementById('timeSlots');
-        
-        if (!dateInput || !timeSlotsContainer || !dateInput.value) {
+        const date = document.getElementById('bookingDate')?.value;
+        const box = document.getElementById('timeSlots');
+        const request = this.scheduleId = (this.scheduleId || 0) + 1;
+        this.selectedTimeSlot = null;
+        this.selectedDate = date;
+        this.busy = null;
+        this.updateBookingSummary();
+        if (!box) return;
+        if (!date || date < this.localDay()) {
+            box.textContent = 'Select today or a future date.';
             return;
         }
-
-        this.selectedDate = dateInput.value;
-        
-        // Show loading state
-        timeSlotsContainer.innerHTML = '<div class="col-span-3 text-center text-gray-500 py-10 animate-pulse font-bold tracking-widest text-xs uppercase">Analyzing Studio Schedule...</div>';
-
+        box.textContent = 'Checking schedule…';
         try {
-            // 1. Fetch external busy slots for this date (Dynamic Table)
-            const tableName = db.getTableName('studio_external_availability');
-            const { data: externalBusy, error } = await db.supabase
-                .from(tableName)
-                .select('*')
-                .eq('studio_id', this.selectedStudio.id)
-                .gte('start_time', `${this.selectedDate}T00:00:00Z`)
-                .lte('end_time', `${this.selectedDate}T23:59:59Z`);
-
-            if (error) {
-                console.warn(`External availability lookup skipped for ${tableName}`);
-            }
-
-            // 2. Generate initial slots
-            let timeSlots = this.generateTimeSlots();
-
-            // 3. Filter out slots that conflict with external busy events
-            if (externalBusy && externalBusy.length > 0) {
-                timeSlots = timeSlots.map(slot => {
-                    const slotStart = new Date(`${this.selectedDate}T${slot.time}:00Z`);
-                    // Cross reference with external busy times
-                    const isConflict = externalBusy.some(busy => {
-                        const busyStart = new Date(busy.start_time);
-                        const busyEnd = new Date(busy.end_time);
-                        return slotStart >= busyStart && slotStart < busyEnd;
-                    });
-
-                    if (isConflict) {
-                        return { ...slot, available: false, label: 'Outside Sync' };
-                    }
-                    return slot;
-                });
-            }
-
-            // Small delay for premium feel
-            setTimeout(() => {
-                this.renderTimeSlots(timeSlots);
-            }, 600);
-        } catch (error) {
-            console.error('Error loading time slots:', error);
-            timeSlotsContainer.innerHTML = '<div class="col-span-3 text-center text-red-500 py-4">Error loading time slots</div>';
+            const start = new Date(date + 'T00:00:00');
+            const end = new Date(date + 'T21:00:00');
+            end.setTime(end.getTime() + 8*3600000);
+            const {data, error} = await db.supabase.from(db.getTableName('studio_external_availability'))
+                .select('start_time,end_time').eq('studio_id', this.selectedStudio.id)
+                .lt('start_time', end.toISOString()).gt('end_time', start.toISOString())
+                .abortSignal(AbortSignal.timeout(10000));
+            if (request !== this.scheduleId) return;
+            if (error || !Array.isArray(data)) throw error || new Error('Missing schedule');
+            this.busy = data.map(row => [Date.parse(row.start_time), Date.parse(row.end_time)]);
+            if (this.busy.some(([a,b]) => !(a < b))) throw new Error('Invalid schedule');
+            this.refreshSlots();
+        } catch {
+            if (request !== this.scheduleId) return;
+            this.busy = null;
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'col-span-3 underline';
+            retry.textContent = 'Schedule unavailable. Try again';
+            retry.onclick = () => this.loadAvailableSlots();
+            box.replaceChildren(retry);
         }
     }
 
-    generateTimeSlots() {
-        // Generate hourly slots from 9 AM to 9 PM
-        const slots = [];
-        for (let hour = 9; hour <= 21; hour++) {
-            const time = `${hour.toString().padStart(2, '0')}:00`;
-            const displayTime = new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-            
-            // Randomly mark some slots as unavailable for demo
-            const isAvailable = Math.random() > 0.3;
-            
-            slots.push({
-                time,
-                displayTime,
-                isAvailable
-            });
-        }
-        return slots;
+    canRequest(time, hours) {
+        if (!this.busy || hours < window.sessionPlanner.info(this.selectedStudio).minimum || ![1,2,3,4,8].includes(hours)) return false;
+        const start = Date.parse(this.selectedDate + 'T' + time);
+        const end = start + hours*3600000;
+        return start > Date.now() && !this.busy.some(([a,b]) => start < b && end > a);
+    }
+
+    refreshSlots() {
+        if (!this.busy) return;
+        const hours = Number(document.getElementById('duration').value || window.sessionPlanner.info(this.selectedStudio,1).length);
+        const slots = Array.from({length:13}, (_, i) => {
+            const time = String(i+9).padStart(2,'0') + ':00';
+            const displayTime = new Date('2000-01-01T'+time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+            return {time, displayTime, isAvailable:this.canRequest(time,hours)};
+        });
+        if (!slots.some(s => s.time === this.selectedTimeSlot && s.isAvailable)) this.selectedTimeSlot = null;
+        this.renderTimeSlots(slots);
+        this.updateBookingSummary();
     }
 
     renderTimeSlots(slots) {
@@ -331,7 +302,7 @@ class BookingManager {
 
         timeSlotsContainer.innerHTML = slots.map(slot => `
             <button type="button" 
-                    class="time-slot-btn py-3 px-1 text-xs font-bold border rounded-xl transition-all ${
+                    class="time-slot-btn ${slot.time === this.selectedTimeSlot ? 'selected' : ''} py-3 px-1 text-xs font-bold border rounded-xl transition-all ${
                         slot.isAvailable 
                             ? 'border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-slate-800 hover:bg-white dark:hover:bg-slate-700' 
                             : 'opacity-30 cursor-not-allowed border-transparent'
@@ -432,6 +403,13 @@ class BookingManager {
             return;
         }
 
+        if (this.submitting) return;
+        if (!this.canRequest(this.selectedTimeSlot, Number(duration))) {
+            this.refreshSlots();
+            utils.showNotification('Choose another start time.', 'error');
+            return;
+        }
+        this.submitting = true;
         const confirmBtn = document.getElementById('confirmBooking');
         if (confirmBtn) {
             confirmBtn.disabled = true;
@@ -465,27 +443,25 @@ class BookingManager {
             };
 
             // Create booking in database
-            const booking = await db.createBooking(bookingData);
-            
-            // 2-Way Sync: Push to external calendars
-            if (this.selectedStudio.integrations && this.selectedStudio.integrations.length > 0) {
-                const calendarBackend = new CalendarBackendService();
-                this.selectedStudio.integrations.forEach(async (integration) => {
-                    if (integration.status === 'active') {
-                        try {
-                            await calendarBackend.createExternalBooking(this.selectedStudio.id, integration.platform, {
-                                title: `PluggedIn Studio Session: ${window.authManager.getCurrentUser().full_name || 'Reservation'}`,
-                                start: bookingData.start_time,
-                                end: bookingData.end_time,
-                                description: `Booking Request from PluggedIn\nNotes: ${bookingData.notes || 'None'}`
-                            });
-                        } catch (e) {
-                            console.error(`Failed to push booking to ${integration.platform}`, e);
-                        }
-                    }
+            let booking;
+            try {
+                booking = await db.createBooking(bookingData);
+            } catch (error) {
+                // The original schema stores local clock times and a separate date.
+                // Retry only a rejected insert for missing columns, never a network timeout.
+                if (error.code !== 'PGRST204' || !/duration_hours|insurance_fee|is_protected|total_cost|notes/.test(error.message)) throw error;
+                if (isProtected || notes.trim() || this.localDay(startTime) !== this.localDay(endTime)) {
+                    utils.showNotification('This calendar accepts same-day requests without extras or notes only.', 'error');
+                    return;
+                }
+                booking = await db.createBooking({
+                    studio_id: bookingData.studio_id, user_id: bookingData.user_id, status: 'pending',
+                    booking_date: this.selectedDate, start_time: this.selectedTimeSlot,
+                    end_time: endTime.toTimeString().slice(0,5)
                 });
             }
 
+            // Pending requests must not block the host's external calendar.
             utils.showNotification('Booking requested successfully!', 'success');
             this.hideBookingModal();
             this.showBookingConfirmation(booking);
@@ -494,9 +470,10 @@ class BookingManager {
             console.error('Error creating booking:', error);
             utils.showNotification('Error creating booking. Please try again.', 'error');
         } finally {
+            this.submitting = false;
             if (confirmBtn) {
                 confirmBtn.disabled = false;
-                confirmBtn.innerHTML = 'Finalize Booking';
+                confirmBtn.innerHTML = 'Request Session';
             }
         }
     }
@@ -546,6 +523,8 @@ class BookingManager {
             modal.remove();
         }
         
+        this.scheduleId = (this.scheduleId || 0) + 1;
+        this.busy = null;
         // Reset booking state
         this.selectedDate = null;
         this.selectedTimeSlot = null;

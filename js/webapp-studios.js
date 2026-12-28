@@ -218,6 +218,7 @@ class StudiosManager {
     }
 
     async loadStudios() {
+        const request = this.loadId = (this.loadId || 0) + 1;
         this.showLoadingState();
         
         try {
@@ -230,13 +231,32 @@ class StudiosManager {
                 throw new Error('Database not initialized');
             }
 
-            this.studios = await db.getStudios(this.currentFilters);
+            if (!window.supabaseClient) throw new Error('Studio directory offline');
+            const studios = await db.getStudios(this.currentFilters);
+            if (request !== this.loadId) return;
+            this.studios = studios;
+            document.dispatchEvent(new CustomEvent('studios-loaded', {detail: studios}));
             this.filteredStudios = [...this.studios];
             this.renderStudios();
+            const params = new URLSearchParams(location.search);
+            if (!this.openedFromSearch && params.has('studio')) {
+                this.openedFromSearch = true;
+                this.showStudioDetailsById(params.get('studio'));
+            }
         } catch (error) {
             console.error('Error loading studios:', error);
-            // Graceful fallback: render empty state but don't crash
+            if (request !== this.loadId) return;
+            this.studios = this.filteredStudios = [];
             this.showEmptyState();
+            document.dispatchEvent(new Event('studios-failed'));
+            const grid = document.getElementById('studioGrid');
+            if (grid) {
+                const retry = document.createElement('button');
+                retry.className = 'p-4 underline';
+                retry.textContent = 'Studios could not load. Try again';
+                retry.onclick = () => this.loadStudios();
+                grid.replaceChildren(retry);
+            }
         }
     }
 
@@ -339,11 +359,19 @@ class StudiosManager {
         }
     }
 
+    saveRoom(button) {
+        const active = window.sessionPlanner.toggle(button.closest('[data-id]').dataset.id);
+        if (active === null) return window.utils.showNotification('Browser storage unavailable.', 'error');
+        button.setAttribute('aria-pressed', String(active));
+        button.querySelector('i').className = (active ? 'fas' : 'far') + ' fa-heart';
+        window.utils.showNotification(active ? 'Saved on this device. Find it under Explore.' : 'Removed from saved studios.', 'info');
+    }
+
     createStudioCard(studio) {
         if (!studio || !studio.id) return '';
         
-        const rating = parseFloat(studio.rating || 4.8).toFixed(1);
-        const price = studio.price || studio.hourly_rate || '75';
+        const rating = Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : 'New';
+        const price = Number(studio.price ?? studio.hourly_rate ?? studio.price_per_hour);
         const fallbackImage = 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80';
         const image = studio.image_url || studio.image || fallbackImage;
 
@@ -364,9 +392,10 @@ class StudiosManager {
                     </div>
 
                     <button class="absolute top-4 right-4 z-10 p-2.5 bg-white/95 backdrop-blur-md dark:bg-zinc-900/90 rounded-full text-gray-900 dark:text-white border border-white/20 transition-all hover:scale-110 active:scale-95 shadow-lg" 
-                            onclick="event.stopPropagation(); window.utils.showNotification('Saved to favorites', 'success')" 
-                            aria-label="Add to favorites">
-                        <i class="far fa-heart"></i>
+                            onclick="event.stopPropagation(); window.studiosManager.saveRoom(this)"
+                            aria-pressed="${window.sessionPlanner.has(studio.id)}"
+                            aria-label="Save studio">
+                        <i class="${window.sessionPlanner.has(studio.id) ? 'fas' : 'far'} fa-heart"></i>
                     </button>
                 </div>
                 
@@ -382,11 +411,12 @@ class StudiosManager {
                     <p class="text-gray-500 dark:text-gray-400 text-[10px] font-bold uppercase tracking-widest mb-4 flex items-center">
                         <i class="fas fa-map-marker-alt mr-2 opacity-50 text-[8px]"></i> ${studio.location || 'Location Pending'}
                     </p>
+                    <div class="dawRow">${window.sessionPlanner.badges(studio) || 'DAWs not listed'}</div>
                     
                     <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-white/5">
                         <div class="flex flex-col">
                             <span class="text-[9px] font-black text-gray-400 uppercase tracking-[0.1em] leading-none">Hourly</span>
-                            <span class="text-lg font-black text-gray-900 dark:text-white mt-1">$${price}</span>
+                            <span class="text-lg font-black text-gray-900 dark:text-white mt-1">${price > 0 ? window.utils.formatCurrency(price) : 'Ask for rate'}</span>
                         </div>
                         <div class="flex items-center space-x-2">
                             <button onclick="event.stopPropagation(); window.studiosManager.showStudioDetailsById('${studio.id}')" class="px-4 py-2 bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:bg-gray-100 dark:hover:bg-white/10 border border-gray-100 dark:border-white/10">
@@ -447,8 +477,8 @@ class StudiosManager {
     }
 
     createFeaturedStudioCard(studio) {
-        const price = studio.hourly_rate || 0;
-        const rating = studio.rating || '4.8';
+        const price = Number(studio.price ?? studio.hourly_rate ?? studio.price_per_hour);
+        const rating = Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : 'New';
         const imageUrl = (studio.images && studio.images.length > 0) ? studio.images[0] : (studio.image_url || studio.image || 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80');
 
         return `
@@ -458,7 +488,7 @@ class StudiosManager {
                     <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     <div class="absolute bottom-3 left-3">
                         <span class="px-2 py-1 bg-white/90 dark:bg-black/80 backdrop-blur-md rounded-lg text-[9px] font-black uppercase tracking-widest text-gray-900 dark:text-white">
-                            $${price}/hr
+                            ${price > 0 ? window.utils.formatCurrency(price) + '/hr' : 'Ask for rate'}
                         </span>
                     </div>
                 </div>
@@ -492,19 +522,21 @@ class StudiosManager {
                             </div>
                             <h2 class="text-5xl font-black mb-4 leading-[0.9] tracking-tighter uppercase">${studio.name}</h2>
                             <p class="text-gray-400 text-sm font-medium leading-relaxed max-w-sm mb-8">
-                                ${studio.description || 'Elevating sound melalui premium hardware and world-class acoustics.'}
+                                ${studio.description || ''}
                             </p>
+                            <div class="dawRow">${window.sessionPlanner.badges(studio) || 'DAWs not listed'}</div>
+                            <p>${window.sessionPlanner.info(studio).engineer}</p>
                         </div>
                         
                         <div class="relative z-10 grid grid-cols-2 gap-8 pt-12 border-t border-white/10">
                             <div>
                                 <span class="block text-[10px] font-black text-white/40 uppercase tracking-widest mb-1">Standard Rate</span>
-                                <span class="text-3xl font-black">${utils ? utils.formatCurrency(studio.hourly_rate || 0) : '$' + (studio.hourly_rate || 0)}</span>
+                                <span class="text-3xl font-black">${Number(studio.price ?? studio.hourly_rate ?? studio.price_per_hour) > 0 ? window.utils.formatCurrency(studio.price ?? studio.hourly_rate ?? studio.price_per_hour) : 'Ask for rate'}</span>
                             </div>
                             <div>
-                                <span class="block text-[10px] font-black text-white/40 uppercase tracking-widest mb-1">Verified Rating</span>
+                                <span class="block text-[10px] font-black text-white/40 uppercase tracking-widest mb-1">Rating</span>
                                 <span class="text-3xl font-black flex items-center">
-                                    ${studio.rating || '4.8'}
+                                    ${Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : 'New'}
                                     <i class="fas fa-star text-xs ml-2 text-yellow-500"></i>
                                 </span>
                             </div>
@@ -519,7 +551,7 @@ class StudiosManager {
                                 <div>
                                     <h4 class="text-xs font-black uppercase tracking-[0.3em] text-gray-400 mb-8 border-b border-gray-100 dark:border-white/5 pb-4">Technical Rider</h4>
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                        ${studio.equipment && studio.equipment.length > 0 
+                                        ${Array.isArray(studio.equipment) && studio.equipment.length > 0
                                             ? studio.equipment.map(eq => `
                                                 <div class="flex items-center p-4 bg-gray-50 dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-white/5 group hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
                                                     <div class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center mr-4 group-hover:bg-white/20">
@@ -648,7 +680,7 @@ class StudiosManager {
     }
 
     showStudioDetailsById(id) {
-        const studio = this.filteredStudios.find(s => s.id === id) || this.studios.find(s => s.id === id);
+        const studio = this.filteredStudios.find(s => String(s.id) === String(id)) || this.studios.find(s => String(s.id) === String(id));
         if (studio) {
             this.showStudioDetails(studio);
         } else {
@@ -657,7 +689,7 @@ class StudiosManager {
     }
 
     initiateBookingById(id) {
-        const studio = this.filteredStudios.find(s => s.id === id) || this.studios.find(s => s.id === id);
+        const studio = this.filteredStudios.find(s => String(s.id) === String(id)) || this.studios.find(s => String(s.id) === String(id));
         if (studio) {
             this.initiateBooking(studio);
         } else {

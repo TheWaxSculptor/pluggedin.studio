@@ -116,7 +116,7 @@ window.DB_STATUS = {
 
 // Map of canonical keys to their possible database variants
 const variations = {
-    studios: ['studios', 'studio_registrations', 'studio', 'Studio', 'STUDIOS'],
+    studios: ['studios', 'studio', 'Studio', 'STUDIOS'],
     equipment: ['equipment', 'equipments', 'Equipment', 'EQUIPMENT', 'gear', 'instruments'],
     users: ['users', 'user', 'User', 'USERS'],
     bookings: ['bookings', 'booking', 'Booking', 'BOOKINGS'],
@@ -131,12 +131,15 @@ const variations = {
 // Detect actual table names in the database
 async function detectTableNames() {
     console.group(' PluggedIn Database Sync');
-    for (const [key, variants] of Object.entries(variations)) {
+    if (!supabaseClient) return;
+    const signal = AbortSignal.timeout(6000);
+    await Promise.all(Object.entries(variations).map(async ([key, variants]) => {
         for (const variant of variants) {
+            if (signal.aborted) break;
             try {
                 const { error } = await supabaseClient
                     .from(variant)
-                    .select('*', { count: 'exact', head: true });
+                    .select('*', { head: true }).limit(1).abortSignal(signal);
                 
                 if (!error) {
                     tableNames[key] = variant;
@@ -152,7 +155,7 @@ async function detectTableNames() {
             console.warn(` ${key.padEnd(15)} -> NOT FOUND (Will use fallback)`);
             window.DB_STATUS.errors.push(`Table not found: ${key}`);
         }
-    }
+    }));
     window.DB_STATUS.initialized = true;
     window.DB_STATUS.lastSync = new Date().toISOString();
     console.groupEnd();
@@ -178,6 +181,7 @@ function getTableName(key) {
 let _studioCache = null;
 
 Object.assign(window.db, {
+    tableNames, getTableName,
     // Studios
     async getStudios(filters = {}) {
         const client = window.supabaseClient || supabaseClient;
@@ -210,14 +214,13 @@ Object.assign(window.db, {
             query = query.eq('category', filters.category);
         }
         
-        const { data, error } = await query;
+        const { data, error } = await query.abortSignal(AbortSignal.timeout(15000));
         if (error) {
             console.error('Error fetching studios:', error);
             throw error;
         }
         
-        console.log(' Studios data loaded:', data);
-        return data || [];
+        return (data || []).filter(studio => studio.is_active !== false);
     },
     
     async getStudio(id) {
@@ -743,7 +746,7 @@ Object.assign(window.db, {
             try {
                 const { count: studiosCount, error: studiosError } = await supabaseClient
                     .from(studiosTable)
-                    .select('*', { count: 'exact', head: true });
+                    .select('*', { head: true }).limit(1).abortSignal(signal);
                 
                 if (!studiosError) {
                     totalStudios = studiosCount || 0;
@@ -759,7 +762,7 @@ Object.assign(window.db, {
             try {
                 const { count: usersCount, error: usersError } = await supabaseClient
                     .from(usersTable)
-                    .select('*', { count: 'exact', head: true });
+                    .select('*', { head: true }).limit(1).abortSignal(signal);
                 
                 if (!usersError) {
                     totalUsers = usersCount || 0;
@@ -775,7 +778,7 @@ Object.assign(window.db, {
             try {
                 const { count: bookingsCount, error: bookingsError } = await supabaseClient
                     .from(bookingsTable)
-                    .select('*', { count: 'exact', head: true });
+                    .select('*', { head: true }).limit(1).abortSignal(signal);
                 
                 if (!bookingsError) {
                     totalBookings = bookingsCount || 0;
@@ -996,4 +999,3 @@ runTableDetection().then(() => {
         window.resolveDB(window.db);
     }
 });
-

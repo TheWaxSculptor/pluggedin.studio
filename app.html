@@ -62,7 +62,8 @@
     </script>
     
     <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-</head>
+<style>.dawRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-size:13px}.dawBadge{display:inline-flex;align-items:center;padding:4px 9px 4px 5px;gap:6px;background:#fff;color:#17181a;border:1px solid #dedfe4;border-radius:9px;font:600 12px/1.3 system-ui;white-space:nowrap}.dawBadge img{display:block;width:24px;height:24px;object-fit:cover;border-radius:6px}.dawBadge img[src$="studio-one.png"]{object-fit:cover;object-position:center;clip-path:inset(0 round 6px)}.dawPick{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.dawPick input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#2457da}.dawPick:has(:checked) .dawBadge{border-color:#2457da;background:#ecf2ff}
+</style></head>
 <body class="bg-gray-50 dark:bg-black min-h-screen text-gray-900 dark:text-gray-100 transition-colors duration-300">
     <!-- Navigation -->
     <nav class="bg-white dark:bg-black shadow-sm border-b border-gray-200 dark:border-gray-800 transition-all duration-300 relative z-[1001]" aria-label="Main Navigation">
@@ -405,11 +406,11 @@
             </div>
         </section>
 
-        <!-- Recently Added Section -->
+        <!-- Studio directory Section -->
         <section class="py-12">
             <div class="flex justify-between items-center mb-8">
                 <h2 class="text-2xl font-semibold text-gray-900">Recently Added</h2>
-                <a href="explore.html" class="text-gray-900 hover:underline font-medium">Show all</a>
+                <a href="explore.html" class="text-gray-900 hover:underline font-medium">Compare studios →</a>
             </div>
             <div id="studioGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 <!-- Airbnb-style Studio Cards will be loaded here -->
@@ -438,13 +439,13 @@
                                     <svg class="w-4 h-4 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
                                     </svg>
-                                    <span id="featuredStudioRating" class="text-gray-700 text-sm ml-1">4.9 (120 reviews)</span>
+                                    <span id="featuredStudioRating" class="text-gray-700 text-sm ml-1"></span>
                                 </div>
                                 <span class="mx-2 text-gray-500"></span>
-                                <span id="featuredStudioPrice" class="text-gray-700 text-sm">From $45/hour</span>
+                                <span id="featuredStudioPrice" class="text-gray-700 text-sm"></span>
                             </div>
                             <button id="viewAvailabilityBtn" class="w-full bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors">
-                                View Availability
+                                Request a Session
                             </button>
                         </div>
                     </div>
@@ -463,7 +464,7 @@
                 
                 <!-- Top Booked Studios -->
                 <div class="mt-12">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">Most Booked Studios</h3>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">More Studios</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="topBookedStudios">
                         <!-- Top booked studios will be loaded here -->
                         <div class="animate-pulse bg-white rounded-lg shadow p-4">
@@ -485,11 +486,6 @@
                 </div>
             </div>
         </section>
-
-        <!-- Studio Grid -->
-        <div id="studioGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            <!-- Studios will be loaded here -->
-        </div>
 
         <!-- Loading State -->
         <div id="loadingState" class="hidden text-center py-12">
@@ -646,7 +642,7 @@
                 <div>
                     <h3 class="text-white font-semibold mb-4">For Studios</h3>
                     <ul class="space-y-2 text-sm text-gray-300">
-                        <li><a href="register.html" class="hover:text-white transition-colors">List Your Studio</a></li>
+                        <li><a href="index.html#studio-signup" class="hover:text-white transition-colors">List Your Studio</a></li>
                         <li><a href="support.html#resources" class="hover:text-white transition-colors">Studio Resources</a></li>
                         <li><a href="studio-dashboard.html" class="hover:text-white transition-colors">Equipment Management</a></li>
                         <li><a href="studio-dashboard.html" class="hover:text-white transition-colors">Booking Calendar</a></li>
@@ -765,13 +761,14 @@
         }
     </script>
     <!-- Supabase Configuration -->
-    <script src="js/config.js?v=fixed5"></script>
-    <script src="js/webapp-utils.js?v=fixed5"></script>
-    <script src="js/webapp-supabase.js?v=fixed5"></script>
-    <script src="js/webapp-auth.js?v=fixed5"></script>
-    <script src="js/webapp-booking.js?v=fixed5"></script>
-    <script src="js/webapp-studios.js?v=fixed5"></script>
-    <script src="js/features.bundle.js?v=fixed5"></script>
+    <script src="js/config.js?v=booking6"></script>
+    <script src="js/webapp-utils.js?v=booking6"></script>
+    <script src="js/webapp-supabase.js?v=booking6"></script>
+    <script src="js/webapp-auth.js?v=booking6"></script>
+    <script src="js/session-planner.js"></script>
+    <script src="js/webapp-booking.js?v=booking6"></script>
+    <script src="js/webapp-studios.js?v=booking6"></script>
+    <script src="js/features.bundle.js?v=booking6"></script>
 
     <!-- Register Modal -->
     <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-start sm:items-center justify-center z-[4000] hidden overflow-y-auto pt-10 sm:pt-0 pb-10">
@@ -951,6 +948,7 @@
                                     <label for="amenityEngineer" class="ml-2 text-sm">Engineer Available</label>
                                 </div>
                             </div>
+                            <fieldset class="mt-5"><legend>DAWs available in your studio</legend><div id="signupDAWs" class="dawRow"></div></fieldset>
                         </div>
                     </div>
                     
@@ -1042,6 +1040,7 @@
     <script>
         // Track the selected user type, default to client
         let selectedUserType = 'client';
+        document.getElementById('signupDAWs').innerHTML = window.sessionPlanner.picker();
         let currentStep = 1;
         
         function showRegisterModal() {
@@ -1279,6 +1278,7 @@
                         document.getElementById('amenityMastering').checked ? 'mastering' : null,
                         document.getElementById('amenityLiveRoom').checked ? 'live_room' : null,
                         document.getElementById('amenityEngineer').checked ? 'engineer' : null,
+                        ...window.sessionPlanner.selections(document.getElementById('signupDAWs')),
                     ].filter(Boolean);
                     
                     additionalData = { studio_name: studioName, studio_type: studioType, amenities: amenities };
@@ -1316,6 +1316,7 @@
                     email: email,
                     password: password,
                     options: {
+                        emailRedirectTo: window.location.origin + window.location.pathname,
                         data: {
                             first_name: firstName,
                             last_name: lastName,
@@ -1356,7 +1357,13 @@
                 }
             } catch (error) {
                 console.error('Registration Critical Failure:', error);
-                showNotification(`❌ REGISTRATION FAILED: ${error.message}`, 'error');
+                
+                // User-friendly rate limit handling
+                if (error.message && error.message.includes('rate limit')) {
+                    showNotification('⏳ TOO MANY REQUESTS: Please wait a few minutes before trying again.', 'warning');
+                } else {
+                    showNotification(`❌ REGISTRATION FAILED: ${error.message}`, 'error');
+                }
             } finally {
                 registerBtn.innerHTML = originalBtnText;
                 registerBtn.disabled = false;
@@ -1373,7 +1380,7 @@
             }
         });
     </script>
-    <script src="js/script.js?v=fixed5"></script>
+    <script src="js/script.js?v=booking6"></script>
     <!-- Mobile Bottom Navigation (hidden until signed in) -->
     <nav class="mobile-bottom-nav hidden" id="mobileBottomNav">
         <a href="app.html" class="mobile-nav-item active" aria-label="Explore Studios">

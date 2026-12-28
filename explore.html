@@ -67,7 +67,8 @@
             color: white;
         }
     </style>
-</head>
+<style>.dawRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-size:13px}.dawBadge{display:inline-flex;align-items:center;padding:4px 9px 4px 5px;gap:6px;background:#fff;color:#17181a;border:1px solid #dedfe4;border-radius:9px;font:600 12px/1.3 system-ui;white-space:nowrap}.dawBadge img{display:block;width:24px;height:24px;object-fit:cover;border-radius:6px}.dawBadge img[src$="studio-one.png"]{object-fit:cover;object-position:center;clip-path:inset(0 round 6px)}.dawPick{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.dawPick input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#2457da}.dawPick:has(:checked) .dawBadge{border-color:#2457da;background:#ecf2ff}
+</style></head>
 <body class="bg-gray-50 min-h-screen">
     <!-- Navigation -->
     <nav class="bg-white dark:bg-black shadow-sm border-b border-gray-200 dark:border-gray-800 sticky top-0 z-40 h-20 transition-all duration-300" aria-label="Main navigation">
@@ -88,490 +89,53 @@
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Header -->
-        <div class="mb-8">
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">Explore Studios</h1>
-            <p class="text-lg text-gray-600">Discover professional recording studios and home setups around the world</p>
-        </div>
-
-        <!-- City Selector -->
-        <section class="mb-6" aria-labelledby="city-selector-heading">
-            <h2 id="city-selector-heading" class="text-xl font-semibold text-gray-900 mb-4">Select City</h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4" id="cityGrid" role="group" aria-labelledby="city-selector-heading">
-                <!-- Cities will be loaded here -->
-            </div>
-        </section>
-
-        <!-- Featured Sections -->
-        <section class="mb-8" aria-labelledby="featured-collections-heading">
-            <h2 id="featured-collections-heading" class="text-xl font-semibold text-gray-900 mb-6">Featured Collections</h2>
-            <div class="space-y-8" id="featuredSections" role="region" aria-labelledby="featured-collections-heading">
-                <!-- Featured sections will be loaded here -->
-            </div>
-        </section>
-
-        <!-- Tags Filter -->
-        <section class="mb-8" aria-labelledby="category-filter-heading">
-            <h2 id="category-filter-heading" class="text-xl font-semibold text-gray-900 mb-4">Browse by Category</h2>
-            <div class="flex flex-wrap gap-2" id="popularTags" role="group" aria-labelledby="category-filter-heading">
-                <!-- Popular tags will be loaded here -->
-            </div>
-        </section>
-
-        <!-- Studios Grid -->
-        <section class="mb-8" aria-labelledby="studios-grid-heading">
-            <div class="flex items-center justify-between mb-6">
-                <h2 id="studios-grid-heading" class="text-xl font-semibold text-gray-900">
-                    All Studios <span id="studiosCount" class="text-gray-500 text-base font-normal" aria-live="polite">(0)</span>
-                </h2>
-                <label for="sortSelect" class="sr-only">Sort studios by</label>
-                <select id="sortSelect" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-black" aria-label="Sort studios by">
-                    <option value="featured">Featured</option>
-                    <option value="rating">Highest Rated</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
-                </select>
-            </div>
-
-            <div id="studioGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" role="grid" aria-labelledby="studios-grid-heading">
-                <!-- Studios will be loaded here -->
-            </div>
-        </section>
-    </main>
-
-    <!-- Web App Config & Utils -->
-    <script src="js/config.js"></script>
-    <script src="js/webapp-utils.js"></script>
-    <script src="js/webapp-supabase.js?v=fixed5"></script>
-    <script src="js/webapp-auth.js?v=fixed5"></script>
-    <script>
-        // Explore page functionality
-        class ExploreManager {
-            constructor() {
-                this.studios = [];
-                this.featuredSections = [];
-                this.tags = [];
-                this.cities = [];
-                this.selectedTags = new Set();
-                this.selectedCity = 'All';
-                this.sortBy = 'featured';
-                this.init();
-            }
-
-            async init() {
-                this.setupEventListeners();
-                
-                // Wait for DB initialization
-                if (window.DB_READY) {
-                    await window.DB_READY;
-                }
-                
-                await this.loadData();
-                this.renderCities();
-                this.renderFeaturedSections();
-                this.renderTags();
-                this.renderStudios();
-            }
-
-            setupEventListeners() {
-                document.getElementById('sortSelect').addEventListener('change', (e) => {
-                    this.sortBy = e.target.value;
-                    this.renderStudios();
-                });
-            }
-
-            async loadData() {
-                try {
-                    // Load studios from Supabase
-                    this.studios = await window.db.getStudios();
-                    
-                    // Transform Supabase data to match expected format
-                    this.studios = this.studios.map(studio => ({
-                        id: studio.id.toString(),
-                        name: studio.name || 'Unnamed Studio',
-                        location: studio.location || 'Location TBD',
-                        city: this.extractCity(studio.location),
-                        rating: studio.rating || 4.5,
-                        reviewCount: studio.review_count || 0,
-                        price: studio.price_per_hour || 100,
-                        image: studio.image_url || 'https://via.placeholder.com/400x300?text=' + encodeURIComponent(studio.name || 'Studio'),
-                        tags: this.extractTags(studio),
-                        amenities: this.extractAmenities(studio),
-                        isHomeStudio: studio.type === 'home' || false
-                    }));
-                    
-                    // Show success message if we have real data
-                    if (this.studios.length > 0) {
-                        this.showNotification(`✅ Loaded ${this.studios.length} studios from your database!`, 'success');
-                    } else {
-                        this.showNotification('ℹ️ No studios found. Sample studios will be shown.', 'info');
-                        this.loadFallbackData();
-                    }
-                    
-                } catch (error) {
-                    console.error('Error loading studios:', error);
-                    this.showNotification('⚠️ Could not load studios from database. Showing sample data.', 'error');
-                    this.loadFallbackData();
-                }
-                
-                // Extract unique cities and tags from loaded studios
-                this.extractCitiesAndTags();
-                
-                // Set up featured sections based on real data
-                this.setupFeaturedSections();
-            }
-
-            renderCities() {
-                const container = document.getElementById('cityGrid');
-                container.innerHTML = this.cities.map(city => `
-                    <button class="city-btn p-4 text-center border-4 border-gray-100 dark:border-white/5 rounded-2xl hover:border-black dark:hover:border-white hover:bg-gray-50 dark:hover:bg-white/5 transition-all focus:outline-none ${city === this.selectedCity ? 'border-black dark:border-white bg-black text-white dark:bg-white dark:text-black shadow-xl' : 'text-gray-500'}" 
-                            data-city="${city}"
-                            aria-pressed="${city === this.selectedCity ? 'true' : 'false'}"
-                            aria-label="Filter studios by ${city}, ${this.getStudioCount(city)} studios available"
-                            type="button">
-                        <div class="text-2xl mb-2" aria-hidden="true">${this.getCityIcon(city)}</div>
-                        <div class="font-medium text-gray-900">${city}</div>
-                        <div class="text-sm text-gray-500">${this.getStudioCount(city)} studios</div>
-                    </button>
-                `).join('');
-
-                container.querySelectorAll('.city-btn').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        this.selectedCity = e.currentTarget.dataset.city;
-                        this.renderCities();
-                        this.renderStudios();
-                    });
-                    
-                    // Add keyboard navigation
-                    btn.addEventListener('keydown', (e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            btn.click();
-                        }
-                    });
-                });
-            }
-
-            renderFeaturedSections() {
-                const container = document.getElementById('featuredSections');
-                container.innerHTML = this.featuredSections.map(section => `
-                    <div class="featured-section">
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="flex items-center space-x-3">
-                                <div class="w-12 h-12 ${section.backgroundColor} rounded-xl flex items-center justify-center text-2xl">
-                                    ${section.icon}
-                                </div>
-                                <div>
-                                    <h3 class="text-lg font-semibold text-gray-900">${section.title}</h3>
-                                    <p class="text-sm text-gray-600">${section.description}</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            ${this.getFeaturedStudios(section.studioIds).map(studio => this.createStudioCard(studio)).join('')}
-                        </div>
-                    </div>
-                `).join('');
-            }
-
-            renderTags() {
-                const container = document.getElementById('popularTags');
-                container.innerHTML = this.tags.map(tag => `
-                    <button class="tag-button px-4 py-2 rounded-full border border-gray-300 text-sm font-medium hover:border-black ${this.selectedTags.has(tag) ? 'active' : 'text-gray-700 bg-white'}" 
-                            data-tag="${tag}">
-                        ${tag}
-                    </button>
-                `).join('');
-
-                container.querySelectorAll('.tag-button').forEach(btn => {
-                    btn.addEventListener('click', (e) => {
-                        const tag = e.target.dataset.tag;
-                        if (this.selectedTags.has(tag)) {
-                            this.selectedTags.delete(tag);
-                        } else {
-                            this.selectedTags.add(tag);
-                        }
-                        this.renderTags();
-                        this.renderStudios();
-                    });
-                });
-            }
-
-            renderStudios() {
-                const filteredStudios = this.getFilteredStudios();
-                const sortedStudios = this.sortStudios(filteredStudios);
-                
-                document.getElementById('studiosCount').textContent = `(${sortedStudios.length})`;
-                
-                const container = document.getElementById('studiosGrid');
-                if (sortedStudios.length === 0) {
-                    window.utils.renderEmptyState(
-                        container, 
-                        'No studios found', 
-                        'Try clear your filters or searching in a different city.', 
-                        'fa-search',
-                        'Clear Filters',
-                        () => {
-                            this.selectedCity = 'All';
-                            this.selectedTags.clear();
-                            this.renderCities();
-                            this.renderTags();
-                            this.renderStudios();
-                        }
-                    );
-                } else {
-                    container.innerHTML = sortedStudios.map(studio => this.createStudioCard(studio)).join('');
-                }
-            }
-
-            getFilteredStudios() {
-                return this.studios.filter(studio => {
-                    if (this.selectedCity !== 'All' && studio.city !== this.selectedCity) {
-                        return false;
-                    }
-                    if (this.selectedTags.size > 0 && !studio.tags.some(tag => this.selectedTags.has(tag))) {
-                        return false;
-                    }
-                    return true;
-                });
-            }
-
-            sortStudios(studios) {
-                switch (this.sortBy) {
-                    case 'rating':
-                        return [...studios].sort((a, b) => b.rating - a.rating);
-                    case 'price-low':
-                        return [...studios].sort((a, b) => a.price - b.price);
-                    case 'price-high':
-                        return [...studios].sort((a, b) => b.price - a.price);
-                    default:
-                        return studios;
-                }
-            }
-
-            createStudioCard(studio) {
-                return `
-                    <div class="studio-card bg-white dark:bg-zinc-900 rounded-lg shadow-sm overflow-hidden group">
-                        <div class="relative overflow-hidden">
-                            <img src="${studio.image}" alt="${studio.name}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500 grayscale group-hover:grayscale-0" width="400" height="300" loading="lazy">
-                            <div class="absolute top-4 left-4">
-                                <span class="px-2 py-1 bg-black/60 backdrop-blur-md text-white text-[8px] font-black uppercase tracking-[0.2em] rounded-full border border-white/20">Exclusive Site</span>
-                            </div>
-                        </div>
-                        <div class="p-5">
-                            <div class="flex items-start justify-between mb-1">
-                                <h3 class="text-lg font-bold text-gray-900 dark:text-white truncate tracking-tight">${studio.name}</h3>
-                                <div class="flex items-center space-x-1 ml-2">
-                                    <i class="fas fa-star text-[10px] text-yellow-400"></i>
-                                    <span class="text-xs font-black text-gray-900 dark:text-white">${studio.rating}</span>
-                                </div>
-                            </div>
-                            <p class="text-gray-400 text-[10px] font-medium mb-4 uppercase tracking-widest">${studio.location.split(',')[0]}</p>
-                            
-                            <div class="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 mb-4 border-t border-gray-100 dark:border-white/5 pt-4">
-                                96kHz • Analog Path • Treated
-                            </div>
-
-                            <div class="flex items-center justify-between">
-                                <div class="text-xl font-black text-gray-900 dark:text-white tracking-tighter">$${studio.price}<span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1">/hr</span></div>
-                                <button onclick="window.studios?.showStudioDetails('${studio.id}')" class="bg-black dark:bg-white text-white dark:text-black px-5 py-3 rounded-xl hover:opacity-90 active:scale-95 transition-all text-[10px] font-black uppercase tracking-widest shadow-xl">
-                                    Details
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                `;
-            }
-
-            getFeaturedStudios(studioIds) {
-                return this.studios.filter(studio => studioIds.includes(studio.id));
-            }
-
-            getCityIcon(city) {
-                const icons = {
-                    'All': '🌍',
-                    'London': '🇬🇧',
-                    'New York': '🗽',
-                    'Los Angeles': '🌴',
-                    'Nashville': '🎸'
-                };
-                return icons[city] || '🏙️';
-            }
-
-            getStudioCount(city) {
-                if (city === 'All') return this.studios.length;
-                return this.studios.filter(s => s.city === city).length;
-            }
-
-            extractCity(location) {
-                if (!location) return 'Unknown';
-                // Extract city from location string (e.g., "New York, NY" -> "New York")
-                const parts = location.split(',');
-                return parts[0].trim() || 'Unknown';
-            }
-
-            extractTags(studio) {
-                // Extract tags from studio data - could be from category, type, or other fields
-                const tags = [];
-                if (studio.category) tags.push(studio.category);
-                if (studio.type) tags.push(studio.type === 'home' ? 'Home' : 'Professional');
-                if (studio.specialties) {
-                    // If specialties is a string, split it; if array, use directly
-                    const specialties = typeof studio.specialties === 'string' 
-                        ? studio.specialties.split(',').map(s => s.trim())
-                        : studio.specialties || [];
-                    tags.push(...specialties);
-                }
-                return tags.length > 0 ? tags : ['Music Production'];
-            }
-
-            extractAmenities(studio) {
-                // Extract amenities from studio data
-                const amenities = [];
-                if (studio.amenities) {
-                    // If amenities is a string, split it; if array, use directly
-                    const studioAmenities = typeof studio.amenities === 'string'
-                        ? studio.amenities.split(',').map(a => a.trim())
-                        : studio.amenities || [];
-                    amenities.push(...studioAmenities);
-                }
-                // Add default amenities based on other fields
-                if (studio.has_parking) amenities.push('Parking');
-                if (studio.has_wifi) amenities.push('WiFi');
-                if (studio.has_kitchen) amenities.push('Kitchen');
-                return amenities.length > 0 ? amenities : ['Basic Amenities'];
-            }
-
-            extractCitiesAndTags() {
-                // Extract unique cities from studios
-                const cities = new Set(['All']);
-                const tags = new Set();
-                
-                this.studios.forEach(studio => {
-                    if (studio.city && studio.city !== 'Unknown') {
-                        cities.add(studio.city);
-                    }
-                    studio.tags.forEach(tag => tags.add(tag));
-                });
-                
-                this.cities = Array.from(cities);
-                this.tags = Array.from(tags);
-            }
-
-            setupFeaturedSections() {
-                // Create featured sections based on real data
-                this.featuredSections = [];
-                
-                // Group studios by tags to create featured sections
-                const tagGroups = {};
-                this.studios.forEach(studio => {
-                    studio.tags.forEach(tag => {
-                        if (!tagGroups[tag]) tagGroups[tag] = [];
-                        tagGroups[tag].push(studio.id);
-                    });
-                });
-                
-                // Create featured sections for tags with multiple studios
-                Object.entries(tagGroups).forEach(([tag, studioIds], index) => {
-                    if (studioIds.length >= 2) {
-                        this.featuredSections.push({
-                            id: (index + 1).toString(),
-                            title: `${tag} Facilities`,
-                            description: `Premier spaces for ${tag.toLowerCase()} enthusiasts`,
-                            icon: this.getTagIcon(tag),
-                            backgroundColor: this.getTagBackground(index),
-                            studioIds: studioIds.slice(0, 6) // Limit to 6 studios per section
-                        });
-                    }
-                });
-            }
-
-            getTagIcon(tag) {
-                const icons = {
-                    'Professional': '🏢',
-                    'Home': '🏠',
-                    'Podcast': '🎙️',
-                    'Vocal': '🎤',
-                    'Mixing': '🎛️',
-                    'Recording': '🎵',
-                    'Mastering': '🎚️',
-                    'Live': '🎪'
-                };
-                return icons[tag] || '🎵';
-            }
-
-            getTagBackground(index) {
-                const backgrounds = [
-                    'bg-gradient-to-r from-zinc-800 to-black',
-                    'bg-zinc-800',
-                    'bg-zinc-700',
-                    'bg-zinc-900',
-                    'bg-gray-800',
-                    'bg-gradient-to-r from-gray-700 to-gray-900'
-                ];
-                return backgrounds[index % backgrounds.length];
-            }
-
-            loadFallbackData() {
-                // Fallback data when Supabase is unavailable
-                this.studios = [
-                    {
-                        id: '1',
-                        name: 'Abbey Road Studios',
-                        location: 'London, UK',
-                        city: 'London',
-                        rating: 5.0,
-                        reviewCount: 127,
-                        price: 200,
-                        image: 'https://via.placeholder.com/400x300?text=Abbey+Road',
-                        tags: ['Professional', 'Historic', 'Mixing'],
-                        amenities: ['24/7 Access', 'Vocal Booth', 'Kitchen'],
-                        isHomeStudio: false
-                    },
-                    {
-                        id: '2',
-                        name: 'Electric Lady Studios',
-                        location: 'New York, NY',
-                        city: 'New York',
-                        rating: 4.9,
-                        reviewCount: 89,
-                        price: 180,
-                        image: 'https://via.placeholder.com/400x300?text=Electric+Lady',
-                        tags: ['Professional', 'Vintage', 'Recording'],
-                        amenities: ['Vintage Gear', 'Lounge', 'WiFi'],
-                        isHomeStudio: false
-                    }
-                ];
-                
-                this.cities = ['All', 'London', 'New York', 'Los Angeles', 'Nashville'];
-                this.tags = ['Professional', 'Home', 'Podcast', 'Vocal', 'Mixing', 'Recording'];
-                
-                this.featuredSections = [
-                    {
-                        id: '1',
-                        title: 'Professional Studios',
-                        description: 'High-end professional recording facilities',
-                        icon: '🏢',
-                        backgroundColor: 'bg-gradient-to-r from-zinc-800 to-black',
-                        studioIds: ['1', '2']
-                    }
-                ];
-            }
-
-            showNotification(message, type = 'info') {
-                window.showNotification(message, type);
-            }
-        }
-
-        // Initialize explore manager
-        document.addEventListener('DOMContentLoaded', () => {
-            new ExploreManager();
-        });
-    </script>
-
-    <!-- Footer -->
+<main id="directory">
+<style>
+#directory{max-width:1220px;margin:auto;padding:clamp(20px,4vw,54px) 20px 110px;color:#17181b;font-family:Inter,system-ui,sans-serif}
+#directory h1{font-size:clamp(34px,5vw,64px);line-height:1.05;font-weight:800;letter-spacing:-.055em;margin:12px 0 16px}
+#directory small{color:#3455cf;font-weight:750;text-transform:uppercase;letter-spacing:.1em;font-size:11px}
+#roomFilters{background:#151619;color:white;border-radius:22px;padding:22px;display:grid;grid-template-columns:2fr repeat(4,1fr);gap:15px;margin:24px 0 12px}
+#roomFilters label{font-size:13px;font-weight:600;min-width:0}
+#roomFilters :is(select,input:not([type=checkbox])){display:block;background:#fff;color:#17181b;padding:10px;border-radius:9px;width:100%;height:46px;font:500 16px system-ui;margin-top:7px}
+#directory :focus-visible{outline:3px solid #548dff;outline-offset:3px}
+#roomFilters .choices,.dirHead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;grid-column:1/-1}
+.choices label{display:flex;gap:8px;align-items:center}
+.choices button,#retry{text-decoration:underline;font-size:14px}
+.dirHead{margin:28px 0 16px;justify-content:space-between;font-weight:650}
+#sort{background:white;border:1px solid #ddd;border-radius:10px;padding:9px}
+#rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
+.room{display:flex;flex-direction:column;border:1px solid #e3e4e8;background:white;border-radius:20px;overflow:hidden}
+.roomInfo{display:flex;flex-direction:column;padding:20px;flex:1;overflow-wrap:anywhere;align-items:flex-start}
+.roomInfo h2{font-size:24px;line-height:1.2;letter-spacing:-.035em;font-weight:760;margin:6px 0 12px}
+.roomInfo p,#directory .hint{color:#555963;font-size:14px;line-height:1.65}
+.roomInfo strong{font-size:21px;letter-spacing:-.03em;margin-top:14px}
+.cover{aspect-ratio:2/1;position:relative;background:repeating-linear-gradient(110deg,#323544 0 6px,#252737 6px 13px)}
+.cover img{width:100%;height:100%;object-fit:cover;position:absolute}
+.save{position:absolute;top:13px;right:13px;background:white;padding:7px 12px;border-radius:30px;font-size:14px;font-weight:650}
+.save[aria-pressed=true]{color:#a11443}
+.openRoom{margin-top:auto;padding:12px 18px;width:100%;text-align:center;border-radius:11px;background:#244ed8;color:white;font-weight:680}
+@media(max-width:900px){#roomFilters{grid-template-columns:1fr 1fr;padding:16px;gap:12px}#roomFilters label:first-child{grid-column:1/-1}.choices{gap:11px}}
+</style>
+<small>PluggedIn / Studio directory</small>
+<h1>Find your next room.</h1>
+<p>Compare session costs, check the software and save your shortlist on this device.</p>
+<form id="roomFilters">
+<label>Studio, city or gear<input type="search" id="q" placeholder="Brooklyn, vocal booth…"></label>
+<label>Session length<select id="hours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="8">8 hours</option></select></label>
+<label>Room budget ($)<input type="number" id="budget" min="1" step="any" placeholder="Any"></label>
+<label>DAW<select id="daw"><option value="">Any DAW</option></select></label>
+<label>Studio type<select id="kind"><option value="">All rooms</option><option value="home">Home</option><option value="professional">Professional</option><option value="commercial">Commercial</option><option value="project">Project</option></select></label>
+<div class="choices"><label><input type="checkbox" id="engineer"> Engineer included</label><label><input type="checkbox" id="saved"> Saved only</label><button type="reset">Clear filters</button></div>
+</form>
+<p class="hint">Estimates use the listed room rate and the next supported duration that meets the studio’s minimum. Extras are separate. The host confirms your request.</p>
+<div class="dirHead"><span id="count" role="status"></span><button type="button" id="retry" hidden>Try again</button><select id="sort" form="roomFilters" aria-label="Sort studios"><option value="">Default order</option><option value="price">Lowest session cost</option><option value="name">Name A–Z</option></select></div>
+<section aria-label="Studio results" id="rooms"></section>
+</main>
+<script src="js/config.js"></script>
+<script src="js/webapp-utils.js"></script>
+<script src="js/webapp-supabase.js?v=booking6"></script>
+<script src="js/session-planner.js"></script>
+<script src="js/directory.js"></script>
     <footer class="bg-black text-white pt-16 pb-8 border-t border-gray-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400 border-t border-gray-800 pt-8 mt-8">

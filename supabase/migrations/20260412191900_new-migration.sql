@@ -152,7 +152,6 @@ COPY public.messages (id, conversation_id, sender_id, content, read, created_at,
 --
 
 COPY public.studio_registrations (id, studio_name, contact_name, contact_email, phone, city, state, studio_type, studio_size, hourly_rate, operating_hours, primary_daw, equipment, current_booking, interest_reason, heard_about, created_at, status, name, location, description, rating) FROM stdin;
-1	M studios	F Norvilus	fmarvilus@yahoo.com	(954) 699-4502	Tamarac	FL	recording	small	25-50	9-5	fl-studio	I.e mic monitors, software etc		Convenience of booking studio time in an app	other	2025-07-21 20:28:41.567+00	pending	\N	\N	\N	\N
 
 
 --

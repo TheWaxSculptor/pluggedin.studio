@@ -968,7 +968,7 @@ body.dark-mode .form-message.error {
         flex-direction: column;
     }
     
-    button {
+    form button[type="submit"] {
         width: 100%;
     }
     

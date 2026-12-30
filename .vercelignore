@@ -1,0 +1,24 @@
+# Not part of the public site
+supabase
+scratch
+functions
+*.py
+*.md
+*.yaml
+netlify.toml
+test_script.js
+_config.yml
+package.json
+package-lock.json
+# Unfinished pages that show made-up data or unbacked insurance claims
+admin-simple.html
+payments.html
+messages.html
+reviews.html
+active-session.html
+search.html
+equipment.html
+integration-guide.html
+index-faq-updated.html
+faq.html
+protection.html

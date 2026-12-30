@@ -155,8 +155,6 @@
   /* Improve button clickability */
   button, a, .beta-access-btn, input, select {
     pointer-events: auto !important;
-    position: relative;
-    z-index: 100;
     cursor: pointer;
   }
 }

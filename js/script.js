@@ -105,37 +105,34 @@ document.addEventListener('DOMContentLoaded', () => {
         formMessage.className = `form-message ${type}`;
         formMessage.style.display = 'block';
         
-        // Hide message after 5 seconds for success, keep error visible
-        if (type === 'success') {
-            setTimeout(() => {
-                formMessage.style.display = 'none';
-            }, 5000);
-        }
     }
     
     // Handle studio form submission
     if (studioForm) {
+        const dawBox = document.getElementById('studioDAWs');
+        if (dawBox && window.sessionPlanner) dawBox.innerHTML = window.sessionPlanner.picker();
+        if (new URLSearchParams(location.search).get('type') === 'home') studioForm.elements.studio_type.value = 'home';
         studioForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             
             const formData = new FormData(studioForm);
+            if (formData.get('website')) return; // hidden field: only bots fill it
             const studioData = {
                 studio_name: formData.get('studio_name'),
                 contact_name: formData.get('contact_name'),
                 contact_email: formData.get('contact_email'),
-                phone: formData.get('phone'),
+                phone: formData.get('phone') || null,
                 city: formData.get('city'),
                 state: formData.get('state'),
                 studio_type: formData.get('studio_type'),
-                studio_size: formData.get('studio_size'),
-                hourly_rate: formData.get('hourly_rate'),
-                operating_hours: formData.get('operating_hours'),
-                primary_daw: formData.get('primary_daw'),
-                equipment: formData.get('equipment'),
-                current_booking: formData.get('current_booking'),
-                interest_reason: formData.get('interest_reason'),
-                heard_about: formData.get('heard_about'),
-                created_at: new Date().toISOString(),
+                studio_size: formData.get('studio_size') || null,
+                hourly_rate: formData.get('hourly_rate') || null,
+                operating_hours: formData.get('operating_hours') || null,
+                primary_daw: dawBox && window.sessionPlanner ? window.sessionPlanner.selections(dawBox).join(', ') : null,
+                equipment: formData.get('equipment') || null,
+                current_booking: formData.get('current_booking') || null,
+                interest_reason: formData.get('interest_reason') || null,
+                heard_about: formData.get('heard_about') || null,
                 status: 'pending'
             };
             
@@ -154,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await submitToSupabase(studioData);
             
             if (result.success) {
-                showFormMessage('Thank you! Your studio registration has been submitted successfully. We\'ll be in touch soon!', 'success');
+                showFormMessage('Thanks! ' + studioData.studio_name + ' has been submitted. We review every studio before it goes live.', 'success');
                 studioForm.reset(); // Clear the form
             } else {
                 showFormMessage('There was an error submitting your registration. Please try again or contact us directly.', 'error');

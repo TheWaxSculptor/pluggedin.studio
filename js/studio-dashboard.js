@@ -125,10 +125,27 @@ class StudioDashboard {
         this.loadTabData(tabId);
     }
 
+    // Link approved studios to this account by verified email, then use the first one.
+    getOwnedStudioId() {
+        return this.ownedStudio ||= (async () => {
+            await window.DB_READY;
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) return null;
+            await supabaseClient.rpc('claim_my_studios');
+            const { data, error } = await supabaseClient.from('studios').select('id').eq('owner_id', session.user.id).limit(1);
+            if (error) throw error;
+            if (data.length) return data[0].id;
+            const main = document.querySelector('main') || document.body;
+            main.innerHTML = '<div style="max-width:560px;margin:80px auto;padding:24px;text-align:center"><h1 style="font-size:28px;font-weight:800">No studio on this account yet</h1><p style="margin:14px 0 24px">Submit your studio, home studios included. Once it is approved, sign in with the same email and it will appear here.</p><a href="index.html#studio-signup" style="display:inline-block;background:#244ed8;color:#fff;padding:13px 22px;border-radius:11px;font-weight:700">List your studio</a></div>';
+            return null;
+        })();
+    }
+
     async loadDashboardData() {
         try {
             // First verify we have a studio ID (in a real app this would be linked to the user)
-            const studioId = localStorage.getItem('currentStudioId') || '1';
+            const studioId = await this.getOwnedStudioId();
+            if (!studioId) return;
             
             // Load initial dashboard data from DB
             const [financials, payouts, studioInfo] = await Promise.all([
@@ -524,7 +541,8 @@ class StudioDashboard {
         const container = document.getElementById('financialsContent');
         if (!container) return;
 
-        const studioId = localStorage.getItem('currentStudioId') || '1';
+        const studioId = await this.getOwnedStudioId();
+        if (!studioId) return;
         
         // Show loading state
         container.innerHTML = `
@@ -559,13 +577,11 @@ class StudioDashboard {
                                 <div>
                                     <h2 class="text-xl font-bold text-gray-900 dark:text-white">Payout Method</h2>
                                     <p class="text-sm text-gray-500 dark:text-gray-400">
-                                        ${isConnected ? 'Your bank account is linked via Stripe' : 'Connect your bank account to receive payouts'}
+                                        ${isConnected ? 'Your bank account is linked via Stripe' : 'Coming later'}
                                     </p>
                                 </div>
                             </div>
-                            <button onclick="stripeConnect.initiateOnboarding()" class="px-8 py-3.5 ${isConnected ? 'bg-gray-100 dark:bg-slate-800 text-gray-900 dark:text-white' : 'bg-black dark:bg-white text-white dark:text-black'} rounded-xl font-bold hover:opacity-90 transition-all shadow-xl active:scale-95">
-                                ${isConnected ? 'Manage Stripe Account' : 'Connect with Stripe'}
-                            </button>
+                            <p class="text-sm font-bold">Online payouts are not available yet. Agree payment directly with your guest.</p>
                         </div>
                     </div>
 
@@ -773,7 +789,8 @@ class StudioDashboard {
         const container = document.getElementById('gearInventoryList');
         if (!container) return;
 
-        const studioId = localStorage.getItem('currentStudioId') || '1';
+        const studioId = await this.getOwnedStudioId();
+        if (!studioId) return;
         
         container.innerHTML = `
             <tr>

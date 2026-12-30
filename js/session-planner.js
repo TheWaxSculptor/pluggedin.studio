@@ -72,8 +72,8 @@ window.sessionPlanner = (() => {
                     (!filters.engineer || item.engineer === 'Engineer included') &&
                     (!filters.saved || saved.has(String(r.id))) &&
                     (!filters.type || String(r.studio_type || '').toLowerCase().includes(filters.type));
-            }).sort((a,b)=>filters.sort === 'price' ? (a.total ?? Infinity)-(b.total ?? Infinity) :
-                filters.sort === 'name' ? a.room.name.localeCompare(b.room.name) : 0);
+            }).sort((a,b)=>Number(!!a.room.is_sample)-Number(!!b.room.is_sample) || (filters.sort === 'price' ? (a.total ?? Infinity)-(b.total ?? Infinity) :
+                filters.sort === 'name' ? a.room.name.localeCompare(b.room.name) : 0));
     }
     return {mergeAmenities,picker,selections,logos,daws,badges,info,find,toggle,has:id=>saved.has(String(id)),durations};
 })();

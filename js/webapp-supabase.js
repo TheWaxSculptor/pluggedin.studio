@@ -207,7 +207,7 @@ Object.assign(window.db, {
         }
 
         if (filters.studio_type) {
-            query = query.eq('studio_type', filters.studio_type);
+            query = query.ilike('studio_type', filters.studio_type);
         }
         
         if (filters.category && filters.category !== 'all') {
@@ -220,7 +220,8 @@ Object.assign(window.db, {
             throw error;
         }
         
-        return (data || []).filter(studio => studio.is_active !== false);
+        return (data || []).filter(studio => studio.is_active !== false)
+            .sort((a, b) => Number(!!a.is_sample) - Number(!!b.is_sample));
     },
     
     async getStudio(id) {

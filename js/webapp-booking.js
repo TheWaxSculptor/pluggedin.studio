@@ -143,23 +143,6 @@ class BookingManager {
                                 <label for="notes" class="premium-label italic">Special Requirements / Notes</label>
                             </div>
 
-                            <!-- "Protect this session" Upsell -->
-                            <div class="bg-gray-50 dark:bg-white/5 rounded-2xl p-6 border border-gray-200 dark:border-white/10 mb-4 group transition-all hover:bg-gray-100 dark:hover:bg-white/10">
-                                <div class="flex items-start">
-                                    <div class="flex items-center h-5">
-                                        <input type="checkbox" id="protectSession" class="w-5 h-5 text-black dark:text-white rounded-lg border-gray-300 focus:ring-black dark:focus:ring-white transition-all cursor-pointer">
-                                    </div>
-                                    <div class="ml-4">
-                                        <label for="protectSession" class="text-sm font-black uppercase tracking-tight flex items-center cursor-pointer">
-                                            Protect This Session
-                                            <span class="ml-2 px-2 py-0.5 bg-blue-500 text-white text-[8px] rounded-full">Recommended</span>
-                                        </label>
-                                        <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1 leading-relaxed font-medium">Add Gear Guard Pro protection for just $10.00. Covers accidental damage to studio equipment and instruments.</p>
-                                        <a href="protection.html" target="_blank" class="text-[9px] text-blue-500 font-black underline mt-2 block uppercase tracking-widest">Learn more about coverage</a>
-                                    </div>
-                                </div>
-                            </div>
-
                             <!-- Summary Card -->
                             <div id="bookingSummary" class="hidden p-8 rounded-3xl booking-summary-card">
                                 <div id="summaryContent" class="space-y-2"></div>
@@ -348,7 +331,7 @@ class BookingManager {
         const startTime = new Date(`${this.selectedDate}T${this.selectedTimeSlot}`);
         const endTime = new Date(startTime.getTime() + (parseInt(duration) * 60 * 60 * 1000));
         
-        const hourlyRate = this.selectedStudio.price || 0;
+        const hourlyRate = Number(this.selectedStudio.price ?? this.selectedStudio.hourly_rate) || 0;
         const sessionCost = hourlyRate * parseInt(duration);
         
         const protectCheckbox = document.getElementById('protectSession');
@@ -420,7 +403,7 @@ class BookingManager {
             const startTime = new Date(`${this.selectedDate}T${this.selectedTimeSlot}`);
             const endTime = new Date(startTime.getTime() + (parseInt(duration) * 60 * 60 * 1000));
             
-            const hourlyRate = this.selectedStudio.price || 0;
+            const hourlyRate = Number(this.selectedStudio.price ?? this.selectedStudio.hourly_rate) || 0;
             const sessionCost = hourlyRate * parseInt(duration);
             
             const protectCheckbox = document.getElementById('protectSession');

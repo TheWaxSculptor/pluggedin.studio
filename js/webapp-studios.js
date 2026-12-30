@@ -370,7 +370,7 @@ class StudiosManager {
     createStudioCard(studio) {
         if (!studio || !studio.id) return '';
         
-        const rating = Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : 'New';
+        const rating = !studio.is_sample && Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : (studio.is_sample ? 'Sample' : 'New');
         const price = Number(studio.price ?? studio.hourly_rate ?? studio.price_per_hour);
         const fallbackImage = 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80';
         const image = studio.image_url || studio.image || fallbackImage;
@@ -387,7 +387,7 @@ class StudiosManager {
                     
                     <div class="absolute top-4 left-4 z-10">
                         <span class="px-3 py-1.5 bg-black/80 backdrop-blur-md text-white rounded-xl text-[9px] font-black uppercase tracking-[0.15em] border border-white/10 shadow-xl">
-                            ${studio.studio_type || 'Recording'}
+                            ${studio.is_sample ? 'Sample listing' : (studio.studio_type || 'Recording')}
                         </span>
                     </div>
 
@@ -423,7 +423,7 @@ class StudiosManager {
                                 Details
                             </button>
                             <button onclick="event.stopPropagation(); window.studiosManager.initiateBookingById('${studio.id}')" class="px-4 py-2 bg-black dark:bg-white text-white dark:text-black rounded-xl text-[10px] font-black uppercase tracking-widest transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-black/5 dark:shadow-white/5">
-                                Book
+                                ${studio.is_sample ? 'Sample' : 'Book'}
                             </button>
                         </div>
                     </div>
@@ -478,7 +478,7 @@ class StudiosManager {
 
     createFeaturedStudioCard(studio) {
         const price = Number(studio.price ?? studio.hourly_rate ?? studio.price_per_hour);
-        const rating = Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : 'New';
+        const rating = !studio.is_sample && Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : (studio.is_sample ? 'Sample' : 'New');
         const imageUrl = (studio.images && studio.images.length > 0) ? studio.images[0] : (studio.image_url || studio.image || 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80');
 
         return `
@@ -536,7 +536,7 @@ class StudiosManager {
                             <div>
                                 <span class="block text-[10px] font-black text-white/40 uppercase tracking-widest mb-1">Rating</span>
                                 <span class="text-3xl font-black flex items-center">
-                                    ${Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : 'New'}
+                                    ${studio.is_sample ? 'Sample' : Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : 'New'}
                                     <i class="fas fa-star text-xs ml-2 text-yellow-500"></i>
                                 </span>
                             </div>
@@ -565,7 +565,7 @@ class StudiosManager {
                                             `).join('')
                                             : `
                                                 <div class="col-span-2 py-10 text-center border-2 border-dashed border-gray-100 dark:border-white/5 rounded-3xl">
-                                                    <p class="text-xs font-black text-gray-400 uppercase tracking-widest">Digital-First Environment / Custom Specs</p>
+                                                    <p class="text-xs font-black text-gray-400 uppercase tracking-widest">Equipment not listed yet</p>
                                                 </div>
                                             `
                                         }
@@ -578,11 +578,11 @@ class StudiosManager {
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                                         <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-white/5">
                                             <span class="block text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2">Room Treatment</span>
-                                            <p class="text-xs font-bold leading-relaxed">${studio.room_treatment || 'Optimized acoustics with custom diffusers and bass traps.'}</p>
+                                            <p class="text-xs font-bold leading-relaxed">${studio.room_treatment || 'Not listed'}</p>
                                         </div>
                                         <div class="p-4 bg-gray-50 dark:bg-white/5 rounded-2xl border border-gray-100 dark:border-white/5">
                                             <span class="block text-[9px] font-black text-gray-400 uppercase tracking-widest mb-2">Digital Chain</span>
-                                            <p class="text-xs font-bold leading-relaxed">${studio.digital_chain || 'Professional signal path with discrete analog summing.'}</p>
+                                            <p class="text-xs font-bold leading-relaxed">${studio.digital_chain || 'Not listed'}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -599,7 +599,7 @@ class StudiosManager {
                                             }
                                             // Handle empty or invalid data
                                             if (!Array.isArray(items) || items.length === 0) {
-                                                items = ['High-Speed WiFi', 'Climate Control', 'Lounge Access', 'Secure Access'];
+                                                items = ['Not listed'];
                                             }
                                             
                                             return items.map(amenity => `
@@ -617,7 +617,7 @@ class StudiosManager {
                         <div class="mt-12 pt-8 border-t border-gray-100 dark:border-white/5">
                             <div class="flex flex-col sm:flex-row gap-4">
                                 <button id="bookStudioBtn" class="flex-1 bg-black dark:bg-white text-white dark:text-black py-5 rounded-2xl font-black uppercase tracking-[0.2em] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-2xl shadow-black/20">
-                                    Initiate Session
+                                    ${studio.is_sample ? 'Sample: not bookable' : 'Request a session'}
                                 </button>
                                 ${studio.external_booking_url ? `
                                     <a href="${studio.external_booking_url}" target="_blank" 
@@ -626,7 +626,7 @@ class StudiosManager {
                                     </a>
                                 ` : ''}
                             </div>
-                            <p class="text-center text-[10px] font-bold text-gray-400 mt-6 uppercase tracking-widest">Secured via PluggedIn Protection®</p>
+                            <p class="text-center text-[10px] font-bold text-gray-400 mt-6 uppercase tracking-widest">${studio.is_sample ? 'Sample listing. This studio has not joined PluggedIn.' : 'The host confirms every request.'}</p>
                         </div>
                     </div>
                 </div>
@@ -699,6 +699,10 @@ class StudiosManager {
 
     initiateBooking(studio) {
         const utils = window.utils;
+        if (studio.is_sample) {
+            utils?.showNotification('This is a sample listing and cannot be booked.', 'info');
+            return;
+        }
         if (!window.authManager || !window.authManager.isAuthenticated()) {
             if (utils) utils.showNotification('Please sign in to book a studio', 'info');
             if (window.authManager) window.authManager.showAuthModal();

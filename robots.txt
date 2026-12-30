@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /studio-dashboard.html
-Disallow: /privacy.html
-Disallow: /terms.html
+Disallow: /admin
+Disallow: /studio-dashboard
 
 Sitemap: https://pluggedin.studio/sitemap.xml

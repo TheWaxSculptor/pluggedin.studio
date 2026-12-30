@@ -4,6 +4,7 @@
     const form = $('roomFilters');
     const query = new URLSearchParams(location.search);
     const money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2,minimumFractionDigits:0}).format(n);
+    const fallbackPhoto = 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=80';
     let rooms = [];
     let ready = false;
     const make = (tag,text,cls) => {
@@ -22,7 +23,7 @@
             image.alt = '';
             image.loading = 'lazy';
             image.src = src;
-            image.onerror = () => image.remove();
+            image.onerror = () => { image.onerror = () => image.remove(); image.src = fallbackPhoto; };
             cover.append(image);
         }
         const save = make('button',plan.has(room.id) ? '♥ Saved' : '♡ Save','save');
@@ -37,6 +38,7 @@
             if ($('saved').checked) { render(); $('saved').focus(); }
         };
         cover.append(save);
+        if (room.is_sample) cover.append(make('span','Sample listing','sampleTag'));
         const body = make('div',null,'roomInfo');
         const area = [room.city,room.state].filter(Boolean).join(', ') || room.location || 'Ask for location';
         body.append(make('small',area),make('h2',room.name),make('p',engineer),
@@ -47,7 +49,7 @@
         badges.innerHTML = plan.badges(room);
         if (!badges.childElementCount) badges.textContent = 'DAWs not listed';
         body.append(badges);
-        const link = make('a','View studio →','openRoom');
+        const link = make('a',room.is_sample ? 'Preview sample →' : 'View studio →','openRoom');
         link.href = 'app.html?' + new URLSearchParams({studio:String(room.id),hours:String(length || $('hours').value)});
         body.append(link);
         el.append(cover,body);
@@ -60,6 +62,7 @@
         const hits = plan.find(rooms,filters);
         $('count').textContent = hits.length+' '+(hits.length === 1 ? 'studio' : 'studios');
         $('rooms').replaceChildren(...hits.map(card));
+        $('sampleNote').hidden = !hits.some(item => item.room.is_sample);
         if (!hits.length) $('rooms').append(make('p',!rooms.length ? 'No studios are listed yet.' :
             filters.saved ? 'No saved studios match. Save a room or clear your filters.' : 'No matches. Try a higher budget or clear your filters.'));
     }

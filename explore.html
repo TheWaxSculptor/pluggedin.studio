@@ -83,6 +83,7 @@
                 <div class="flex items-center space-x-4">
                     <a href="app.html" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition-colors font-medium">Home</a>
                     <a href="explore.html" class="text-blue-600 font-bold">Explore</a>
+                    <a href="index.html#studio-signup" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition-colors font-medium">List your studio</a>
                     <a href="profile.html" class="text-gray-700 dark:text-gray-300 hover:text-blue-600 transition-colors font-medium">Profile</a>
                 </div>
             </div>
@@ -112,6 +113,12 @@
 .cover{aspect-ratio:2/1;position:relative;background:repeating-linear-gradient(110deg,#323544 0 6px,#252737 6px 13px)}
 .cover img{width:100%;height:100%;object-fit:cover;position:absolute}
 .save{position:absolute;top:13px;right:13px;background:white;padding:7px 12px;border-radius:30px;font-size:14px;font-weight:650}
+nav a{white-space:nowrap}@media(max-width:520px){nav a[href="app.html"]:not([aria-label]){display:none}nav .space-x-4 a{font-size:14px}}
+.sampleTag{position:absolute;top:13px;left:13px;background:#ffd84d;color:#17181b;padding:7px 12px;border-radius:30px;font-size:13px;font-weight:700}
+.sampleNote{background:#fff7d6;border:1px solid #f0dc8a;border-radius:12px;padding:12px 16px;margin:0 0 18px;font-size:14px}
+.listCta{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:#151619;color:#fff;border-radius:22px;padding:26px;margin-top:32px}
+.listCta h2{font-size:24px;font-weight:760;letter-spacing:-.03em}.listCta p{color:#c9cbd3;margin-top:4px}
+.listCta a{background:#fff;color:#17181b;padding:13px 20px;border-radius:11px;font-weight:700}
 .save[aria-pressed=true]{color:#a11443}
 .openRoom{margin-top:auto;padding:12px 18px;width:100%;text-align:center;border-radius:11px;background:#244ed8;color:white;font-weight:680}
 @media(max-width:900px){#roomFilters{grid-template-columns:1fr 1fr;padding:16px;gap:12px}#roomFilters label:first-child{grid-column:1/-1}.choices{gap:11px}}
@@ -124,23 +131,24 @@
 <label>Session length<select id="hours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="8">8 hours</option></select></label>
 <label>Room budget ($)<input type="number" id="budget" min="1" step="any" placeholder="Any"></label>
 <label>DAW<select id="daw"><option value="">Any DAW</option></select></label>
-<label>Studio type<select id="kind"><option value="">All rooms</option><option value="home">Home</option><option value="professional">Professional</option><option value="commercial">Commercial</option><option value="project">Project</option></select></label>
+<label>Studio type<select id="kind"><option value="">All rooms</option><option value="home">Home</option><option value="recording">Recording studio</option><option value="rehearsal">Rehearsal space</option><option value="multi">Multi-purpose</option></select></label>
 <div class="choices"><label><input type="checkbox" id="engineer"> Engineer included</label><label><input type="checkbox" id="saved"> Saved only</label><button type="reset">Clear filters</button></div>
 </form>
 <p class="hint">Estimates use the listed room rate and the next supported duration that meets the studio’s minimum. Extras are separate. The host confirms your request.</p>
 <div class="dirHead"><span id="count" role="status"></span><button type="button" id="retry" hidden>Try again</button><select id="sort" form="roomFilters" aria-label="Sort studios"><option value="">Default order</option><option value="price">Lowest session cost</option><option value="name">Name A–Z</option></select></div>
+<p id="sampleNote" class="sampleNote" hidden><b>Sample listings</b> show how PluggedIn works. They are not bookable, and the studios named have not joined or endorsed PluggedIn.</p>
 <section aria-label="Studio results" id="rooms"></section>
+<aside class="listCta"><div><h2>Have a studio? Home studios welcome.</h2><p>A bedroom vocal booth counts as much as a big live room. Listing is free during beta.</p></div><a href="index.html#studio-signup">List your studio</a></aside>
 </main>
-<script src="js/config.js"></script>
-<script src="js/webapp-utils.js"></script>
-<script src="js/webapp-supabase.js?v=booking6"></script>
-<script src="js/session-planner.js"></script>
-<script src="js/directory.js"></script>
+<script src="js/config.js?v=launch2"></script>
+<script src="js/webapp-utils.js?v=launch2"></script>
+<script src="js/webapp-supabase.js?v=launch2"></script>
+<script src="js/session-planner.js?v=launch2"></script>
+<script src="js/directory.js?v=launch2"></script>
     <footer class="bg-black text-white pt-16 pb-8 border-t border-gray-800">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400 border-t border-gray-800 pt-8 mt-8">
                 <div class="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 mb-4 md:mb-0">
-                    <a href="protection.html" class="hover:text-white transition-colors font-bold">Session Protection</a>
                     <a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a>
                     <a href="terms.html" class="hover:text-white transition-colors">Terms of Service</a>
                     <a href="accessibility.html" class="hover:text-white transition-colors">Accessibility Statement</a>
@@ -175,9 +183,9 @@
         </a>
     </nav>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/pluggedin.bundle.css">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
-    <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch2">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/dark/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon/dark/favicon-96x96.png">
+    <link rel="apple-touch-icon" href="favicon/light/apple-icon-180x180.png">
 </body>
 </html>

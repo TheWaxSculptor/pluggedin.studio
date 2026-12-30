@@ -87,17 +87,17 @@
     <link rel="apple-touch-icon" sizes="152x152" href="favicon/light/apple-icon-152x152.png">
     <link rel="apple-touch-icon" sizes="180x180" href="favicon/light/apple-icon-180x180.png">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon/light/android-icon-192x192.png">
-    <link rel="icon" type="image/png" sizes="96x96" href="favicon/light/favicon-96x96.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="favicon/dark/favicon-96x96.png">
     <link rel="manifest" href="favicon/light/manifest.json">
     <meta name="msapplication-TileColor" content="#ffffff">
     <meta name="msapplication-TileImage" content="favicon/light/ms-icon-144x144.png">
     <meta name="theme-color" content="#ffffff">
     
-    <link rel="stylesheet" href="css/style.css?v=1.3">
+    <link rel="stylesheet" href="css/style.css?v=launch2">
     <link rel="stylesheet" href="css/whitepaper.css?v=1.0">
     <link rel="stylesheet" href="css/modal.css?v=1.0">
-    <link rel="stylesheet" href="css/button-fixes.css?v=1.0">
-    <link rel="stylesheet" href="css/pluggedin.bundle.css">
+    <link rel="stylesheet" href="css/button-fixes.css?v=launch2">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch2">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -209,6 +209,16 @@
     </style>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap">
+<style>
+.dawRow{display:flex;flex-wrap:wrap;gap:8px}.dawPick{display:inline-flex!important;align-items:center;gap:7px;margin:0!important;cursor:pointer}
+.dawPick input{width:18px!important;height:18px;margin:0}.dawBadge{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#17181a;border:1px solid #dedfe4;border-radius:9px;padding:5px 10px 5px 6px;font:600 14px system-ui}
+.dawPick:has(input:checked) .dawBadge{border-color:#244ed8;box-shadow:0 0 0 2px #244ed8}
+nav a{white-space:nowrap}@media(max-width:520px){nav a[href="marketplace.html"]{display:none}}
+.dawField{border:0;padding:0}.dawField legend{font-weight:600;margin-bottom:10px}
+.formNote{font-size:14px;line-height:1.55;margin:4px 0 16px;text-align:left}.agree{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:15px;margin-bottom:20px}
+.agree input{width:20px!important;height:20px;flex:none;margin-top:1px}.agree a{text-decoration:underline}.hp{position:absolute;left:-9999px}
+#studio-signup{scroll-margin-top:96px}
+</style>
 </head>
 <body>
     <!-- Loading Indicator -->
@@ -231,6 +241,7 @@
                         </a>
                     </div>
                     <div class="flex items-center space-x-6">
+                        <a href="index.html#studio-signup" class="font-bold text-sm">List your studio</a>
                         <a href="explore.html" class="font-bold text-sm">Find a studio</a>
                         <a href="marketplace.html" class="text-sm font-bold text-gray-700 dark:text-gray-300 hover:text-blue-600 transition-colors">Gear Marketplace</a>
                     </div>
@@ -275,7 +286,7 @@
         
         <div class="studio-signup bg-white dark:bg-black p-8 sm:p-12 rounded-[2.5rem] shadow-2xl transition-colors border-4 border-black dark:border-white mb-20" id="studio-signup">
             <h2 class="text-3xl sm:text-5xl font-black text-gray-900 dark:text-white uppercase tracking-tighter mb-4">List Your Studio</h2>
-            <p class="signup-description text-gray-600 dark:text-gray-400 text-lg mb-10 max-w-2xl mx-auto">Join the elite network of professional and home recording spaces. Onboard your facility in minutes.</p>
+            <p class="signup-description text-gray-600 dark:text-gray-400 text-lg mb-10 max-w-2xl mx-auto">Home studios, vocal booths, rehearsal rooms and pro facilities are all welcome. Listing is free during beta. We review every studio before it goes live.</p>
             
             <form id="studio-form" class="studio-registration-form">
                 <div class="form-row">
@@ -339,14 +350,8 @@
                 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="hourly-rate">Hourly Rate Range</label>
-                        <select id="hourly-rate" name="hourly_rate">
-                            <option value="">Select rate range...</option>
-                            <option value="25-50">$25-50</option>
-                            <option value="50-100">$50-100</option>
-                            <option value="100-200">$100-200</option>
-                            <option value="200+">$200+</option>
-                        </select>
+                        <label for="hourly-rate">Hourly Rate (USD)</label>
+                        <input type="number" id="hourly-rate" name="hourly_rate" min="1" max="5000" step="1" inputmode="numeric" placeholder="Leave blank to quote">
                     </div>
                     
                     <div class="form-group">
@@ -362,21 +367,11 @@
                     </div>
                 </div>
                 
-                <div class="form-group">
-                    <label for="primary-daw">Primary DAW/Software</label>
-                    <select id="primary-daw" name="primary_daw">
-                        <option value="">Select DAW...</option>
-                        <option value="pro-tools">Pro Tools</option>
-                        <option value="logic-pro">Logic Pro</option>
-                        <option value="ableton">Ableton Live</option>
-                        <option value="cubase">Cubase</option>
-                        <option value="studio-one">Studio One</option>
-                        <option value="reaper">Reaper</option>
-                        <option value="fl-studio">FL Studio</option>
-                        <option value="other">Other</option>
-                    </select>
-                </div>
-                
+                <fieldset class="form-group dawField">
+                    <legend>DAWs available in your studio</legend>
+                    <div id="studioDAWs" class="dawRow"></div>
+                </fieldset>
+
                 <div class="form-group">
                     <label for="equipment">Key Equipment & Services</label>
                     <textarea id="equipment" name="equipment" placeholder="Describe your main equipment, instruments, and services offered (mixing, mastering, etc.)..."></textarea>
@@ -415,6 +410,10 @@
                     </select>
                 </div>
                 
+                <p class="formNote">Your public listing shows your studio name, city, state, rate, gear and DAWs. We don't publish your name, email or phone, and we don't ask for your street address.</p>
+                <label class="agree"><input type="checkbox" name="agree" required> <span>I own or manage this studio, and I agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</span></label>
+                <div class="hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
                 <button type="submit" class="w-full bg-black dark:bg-white text-white dark:text-black font-black uppercase tracking-widest py-5 rounded-2xl hover:opacity-90 transition-all active:scale-[0.98] text-lg shadow-xl">Join PluggedIn.studio</button>
                 
                 <div role="status" aria-live="polite" id="form-message" class="form-message"></div>
@@ -544,8 +543,9 @@
     </div>
     
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script src="js/config.js?v=1.0"></script>
-    <script src="js/script.js?v=1.6"></script>
+    <script src="js/config.js?v=launch2"></script>
+    <script src="js/session-planner.js?v=launch2"></script>
+    <script src="js/script.js?v=launch2"></script>
 
     <!-- GitHub Pages Fix Script -->
     <script>

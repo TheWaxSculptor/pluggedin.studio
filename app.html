@@ -43,15 +43,15 @@
     }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/pluggedin.bundle.css">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch2">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon/dark/favicon-96x96.png">
     <link rel="manifest" href="site.webmanifest">
     
     <!-- Apple PWA Meta Tags -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="PluggedIn">
-    <link rel="apple-touch-icon" href="favicon/apple-touch-icon.png">
+    <link rel="apple-touch-icon" href="favicon/light/apple-icon-180x180.png">
     
     <!-- Production Readiness: Analytics tracking can be toggled via config.js -->
     <script>
@@ -141,9 +141,10 @@
                     <!-- Piano Key Search Bar -->
                     <div class="relative max-w-4xl mx-auto">
                         <!-- Piano Keyboard Container -->
-                        <div class="flex items-end bg-gray-50/50 dark:bg-black rounded-lg shadow-2xl p-1 relative border dark:border-white/10">
+                        <div class="pianoBar">
+                            <span class="blackKey k1" aria-hidden="true"></span><span class="blackKey k2" aria-hidden="true"></span>
                             <!-- White Piano Keys (Main Inputs) -->
-                            <div class="flex flex-1">
+                            <div class="pianoWhites">
                                 <!-- Where Key -->
                                 <div class="piano-key white-key flex-1 bg-white hover:bg-gray-50 transition-all duration-200 border-r border-gray-200 rounded-l-lg">
                                     <div class="px-4 py-6">
@@ -217,11 +218,11 @@
                             </div>
                             
                             <!-- Black Piano Key (Search Button) - Narrower like a real piano key -->
-                            <div class="black-key-container absolute right-2 top-1 bottom-1/3">
-                                <button id="searchSubmit" class="piano-key black-key bg-black dark:bg-white text-white dark:text-gray-900 transition-all duration-200 rounded-b-lg shadow-lg h-full flex items-center justify-center w-16" aria-label="Search for studios">
+                            <div class="pianoSearch">
+                                <button id="searchSubmit" class="pianoSearchKey" aria-label="Search for studios">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                    </svg>
+                                    </svg><span>Search</span>
                                 </button>
                             </div>
                         </div>
@@ -230,11 +231,8 @@
                 
                 <!-- Quick Filters -->
                 <div class="flex flex-wrap justify-center gap-3 mt-8">
-                    <button onclick="window.studiosManager.applyQuickFilter('studio_type', 'Professional')" class="px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:border-gray-900 transition-colors">Professional Studios</button>
-                    <button onclick="window.studiosManager.applyQuickFilter('studio_type', 'Home')" class="px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:border-gray-900 transition-colors">Home Studios</button>
-                    <button onclick="window.studiosManager.applyQuickFilter('amenity', '24/7 Access')" class="px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:border-gray-900 transition-colors">24/7 Access</button>
-                    <button onclick="window.studiosManager.applyQuickFilter('amenity', 'Parking Available')" class="px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:border-gray-900 transition-colors">Parking Available</button>
-                    <button onclick="window.studiosManager.applyQuickFilter('amenity', 'Live Room')" class="px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 hover:border-gray-900 transition-colors">Live Room</button>
+                    <button onclick="window.studiosManager.applyQuickFilter('studio_type', 'Recording')" class="px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 dark:text-white hover:border-gray-900 transition-colors">Recording Studios</button>
+                    <button onclick="window.studiosManager.applyQuickFilter('studio_type', 'Home')" class="px-6 py-3 border border-gray-300 rounded-full text-sm font-medium text-gray-700 dark:text-white hover:border-gray-900 transition-colors">Home Studios</button>
                 </div>
             </div>
         </div>
@@ -289,7 +287,7 @@
                             </div>
                             <span class="text-xs font-medium">All</span>
                         </button>
-                        <button class="category-filter flex flex-col items-center focus:outline-none" data-category="professional">
+                        <button class="category-filter flex flex-col items-center focus:outline-none" data-category="recording">
                             <div class="w-12 h-12 mb-1 rounded-full flex items-center justify-center bg-gray-100 hover:bg-gray-200">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
@@ -667,7 +665,6 @@
                     <h3 class="text-white font-semibold mb-4">Support</h3>
                     <ul class="space-y-2 text-sm text-gray-300">
                         <li><a href="support.html" class="hover:text-white transition-colors">Help Center</a></li>
-                        <li><a href="protection.html" class="hover:text-white transition-colors font-bold text-blue-400">PluggedIn Protection</a></li>
                         <li><a href="support.html#contact" class="hover:text-white transition-colors">Contact Us</a></li>
                         <li><a href="support.html#safety" class="hover:text-white transition-colors">Safety & Trust</a></li>
                         <li><a href="support.html#guidelines" class="hover:text-white transition-colors">Community Guidelines</a></li>
@@ -677,7 +674,7 @@
 
             <!-- Trust & Safety Badges -->
             <div class="border-t border-gray-700 mt-8 pt-8">
-                <h3 class="text-white text-center font-semibold mb-6">Trusted By Professional and Home Studios</h3>
+                <h3 class="text-white text-center font-semibold mb-6">For professional and home studios</h3>
                 
                 <!-- Professional Credibility Badges -->
                 <div class="flex flex-wrap items-center justify-center gap-6 mb-8">
@@ -692,54 +689,10 @@
                         </div>
                     </div>
                     
-                    <!-- Verified Studios Badge -->
-                    <div class="bg-gray-800 rounded-lg p-3 flex items-center space-x-2 text-gray-300">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
-                        </svg>
-                        <div>
-                            <p class="font-bold text-sm">Verified Studios</p>
-                            <p class="text-xs text-gray-400">Quality Assurance</p>
-                        </div>
                     </div>
-                    
-                    <!-- Secure Payment Badge -->
-                    <div class="bg-gray-800 rounded-lg p-3 flex items-center space-x-2 text-gray-300">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"/>
-                        </svg>
-                        <div>
-                            <p class="font-bold text-sm">Secure Payments</p>
-                            <p class="text-xs text-gray-400">Stripe Protection</p>
-                        </div>
-                    </div>
-                    
-                    <!-- 24/7 Support Badge -->
-                    <div class="bg-gray-800 rounded-lg p-3 flex items-center space-x-2 text-gray-300">
-                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
-                        </svg>
-                        <div>
-                            <p class="font-bold text-sm">24/7 Support</p>
-                            <p class="text-xs text-gray-400">Always Available</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Payment Methods -->
-                <div class="flex justify-center space-x-4 mb-6">
-                    <span class="text-gray-300 font-medium text-sm">Accepted Payment Methods:</span>
-                    <div class="flex space-x-3">
-                        <span class="text-gray-300 font-semibold">Visa</span>
-                        <span class="text-gray-300 font-semibold">Mastercard</span>
-                        <span class="text-gray-300 font-semibold">Amex</span>
-                        <span class="text-gray-300 font-semibold">Apple Pay</span>
-                    </div>
-                </div>
 
                 <div class="flex flex-col md:flex-row justify-between items-center text-sm text-gray-400">
                     <div class="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 mb-4 md:mb-0">
-                        <a href="protection.html" class="hover:text-white transition-colors font-bold">Session Protection</a>
                         <a href="privacy.html" class="hover:text-white transition-colors">Privacy Policy</a>
                         <a href="terms.html" class="hover:text-white transition-colors">Terms of Service</a>
                         <a href="cookie-policy.html" class="hover:text-white transition-colors">Cookie Policy</a>
@@ -761,14 +714,14 @@
         }
     </script>
     <!-- Supabase Configuration -->
-    <script src="js/config.js?v=booking6"></script>
-    <script src="js/webapp-utils.js?v=booking6"></script>
-    <script src="js/webapp-supabase.js?v=booking6"></script>
-    <script src="js/webapp-auth.js?v=booking6"></script>
-    <script src="js/session-planner.js"></script>
-    <script src="js/webapp-booking.js?v=booking6"></script>
-    <script src="js/webapp-studios.js?v=booking6"></script>
-    <script src="js/features.bundle.js?v=booking6"></script>
+    <script src="js/config.js?v=launch2"></script>
+    <script src="js/webapp-utils.js?v=launch2"></script>
+    <script src="js/webapp-supabase.js?v=launch2"></script>
+    <script src="js/webapp-auth.js?v=launch2"></script>
+    <script src="js/session-planner.js?v=launch2"></script>
+    <script src="js/webapp-booking.js?v=launch2"></script>
+    <script src="js/webapp-studios.js?v=launch2"></script>
+    <script src="js/features.bundle.js?v=launch2"></script>
 
     <!-- Register Modal -->
     <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-start sm:items-center justify-center z-[4000] hidden overflow-y-auto pt-10 sm:pt-0 pb-10">
@@ -920,9 +873,9 @@
                         <div class="premium-field-group mt-6">
                             <select id="studioType" class="premium-input premium-select">
                                 <option value="" disabled selected hidden></option>
-                                <option value="professional">Professional Studio</option>
+                                <option value="recording">Recording Studio</option>
                                 <option value="home">Home Studio</option>
-                                <option value="project">Project Studio</option>
+                                <option value="multi">Multi-purpose</option>
                                 <option value="rehearsal">Rehearsal Space</option>
                             </select>
                             <label for="studioType" class="premium-label">Studio Type</label>
@@ -1299,6 +1252,11 @@
                 console.warn('Non-critical preference collection error:', dataError);
             }
             
+            if (selectedUserType === 'studio' && (!additionalData.studio_name?.trim() || !additionalData.studio_type)) {
+                showNotification('Please enter your studio name and type in step 2.', 'error');
+                return;
+            }
+
             // Show loading state
             registerBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-2"></i> INITIATING SECURE SESSION...';
             registerBtn.disabled = true;
@@ -1345,7 +1303,7 @@
                     // Success handling
                     const needsVerification = !data.user.email_confirmed_at && !data.session;
                     if (needsVerification) {
-                        showNotification('✅ ACCOUNT CREATED: Check your inbox to verify your email.', 'success');
+                        showNotification(selectedUserType === 'studio' ? 'Account created and studio submitted for review. Check your inbox to verify your email.' : 'Account created. Check your inbox to verify your email.', 'success');
                         setTimeout(closeRegisterModal, 2000);
                     } else {
                         showNotification('🔥 SESSION INITIATED: Welcome to PluggedIn!', 'success');
@@ -1380,7 +1338,7 @@
             }
         });
     </script>
-    <script src="js/script.js?v=booking6"></script>
+    <script src="js/script.js?v=launch2"></script>
     <!-- Mobile Bottom Navigation (hidden until signed in) -->
     <nav class="mobile-bottom-nav hidden" id="mobileBottomNav">
         <a href="app.html" class="mobile-nav-item active" aria-label="Explore Studios">

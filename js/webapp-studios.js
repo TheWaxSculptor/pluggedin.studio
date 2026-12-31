@@ -466,7 +466,7 @@ class StudiosManager {
             card.onclick = () => this.showStudioDetails(studio);
             if (/^https:\/\//.test(studio.image_url || '')) {
                 const img = make('img', 'shot'); img.alt = ''; img.src = studio.image_url; img.loading = 'lazy';
-                img.onerror = () => img.remove(); pic.append(img);
+                img.onerror = () => { img.onerror = () => img.remove(); img.src = 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80'; }; pic.append(img);
             }
             if (studio.is_sample) pic.append(make('span', 'pill text-black', 'Sample listing'));
             const rate = Number(studio.price ?? studio.hourly_rate);

@@ -34,7 +34,7 @@ window.sessionPlanner = (() => {
             key==='logic-pro' && /^logic$/i.test(v)));
     }
     function badges(room) {
-        return daws(room).map(key => '<span class="dawBadge"><img width="24" height="24" alt="" loading="lazy" src="images/'+key+'.png">'+logos[key][0]+'</span>').join('');
+        return daws(room).map(key => '<span class="dawBadge text-black"><img width="24" height="24" alt="" loading="lazy" src="images/'+key+'.png">'+logos[key][0]+'</span>').join('');
     }
     function picker(room = {}, disabled = false) {
         const chosen = daws(room);

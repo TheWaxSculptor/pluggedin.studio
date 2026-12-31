@@ -206,9 +206,6 @@ Object.assign(window.db, {
             query = query.ilike('name', `%${filters.name}%`);
         }
 
-        if (filters.studio_type) {
-            query = query.ilike('studio_type', filters.studio_type);
-        }
         
         if (filters.category && filters.category !== 'all') {
             query = query.eq('category', filters.category);
@@ -220,9 +217,18 @@ Object.assign(window.db, {
             throw error;
         }
         
+        // Type and tag filters run here so they also cover amenities, gear and older listings.
+        const words = value => String(value || '').toLowerCase().replace(/[-_]/g, ' ');
+        const matches = studio => {
+            const text = words([studio.name, studio.studio_type, studio.description, ...(studio.amenities || [])].join(' '));
+            const type = words(filters.studio_type);
+            const typeOk = !type || (type === 'recording' ? !/\bhome\b/.test(words(studio.studio_type || studio.name)) : words(studio.studio_type) === type || text.includes(type));
+            return typeOk && (!filters.tags?.length || filters.tags.some(tag => text.includes(words(tag).split(' ')[0])));
+        };
         // Until the is_sample column exists, treat every seeded studio except the one real signup as a sample.
         const seeded = studio => studio.is_sample ?? (studio.created_at < '2026-05' && studio.id !== '7c2d58dc-0f6b-4434-8545-48d62febaa7d');
-        return (data || []).map(studio => ({ ...studio, is_sample: seeded(studio) })).filter(studio => studio.is_active !== false)
+        return (data || []).map(studio => ({ ...studio, is_sample: seeded(studio) }))
+            .filter(studio => studio.is_active !== false && matches(studio))
             .sort((a, b) => Number(!!a.is_sample) - Number(!!b.is_sample));
     },
     

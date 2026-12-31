@@ -129,21 +129,7 @@ window.initializeCategoryFiltering = function() {
     categoryBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             // UI feedback
-            categoryBtns.forEach(b => {
-                b.classList.remove('active');
-                const icon = b.querySelector('div');
-                if (icon) {
-                    icon.classList.remove('bg-black', 'dark:bg-white', 'text-white', 'dark:text-black');
-                    icon.classList.add('bg-gray-100');
-                }
-            });
-            
-            btn.classList.add('active');
-            const activeIcon = btn.querySelector('div');
-            if (activeIcon) {
-                activeIcon.classList.remove('bg-gray-100');
-                activeIcon.classList.add('bg-black', 'dark:bg-white', 'text-white', 'dark:text-black');
-            }
+            categoryBtns.forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-pressed', b === btn); });
 
             // Filtering logic
             const category = btn.dataset.category;
@@ -187,6 +173,10 @@ class StudiosManager {
     }
 
     setupEventListeners() {
+        // Whole numbers from 1 to 50 only
+        const guests = document.getElementById('guestCount');
+        guests?.addEventListener('keydown', e => { if (['e', 'E', '+', '-', '.', ','].includes(e.key)) e.preventDefault(); });
+        guests?.addEventListener('change', () => { if (guests.value) guests.value = Math.min(50, Math.max(1, Math.round(Number(guests.value)))); });
         const searchSubmit = document.getElementById('searchSubmit');
         const locationSearch = document.getElementById('locationSearch');
 
@@ -238,6 +228,7 @@ class StudiosManager {
             document.dispatchEvent(new CustomEvent('studios-loaded', {detail: studios}));
             this.filteredStudios = [...this.studios];
             this.renderStudios();
+            this.renderFeaturedStudios(this.studios);
             const params = new URLSearchParams(location.search);
             if (!this.openedFromSearch && params.has('studio')) {
                 this.openedFromSearch = true;
@@ -465,37 +456,33 @@ class StudiosManager {
     }
 
     renderFeaturedStudios(studios) {
-        const featuredContainer = document.getElementById('featuredStudiosCarousel');
-        if (!featuredContainer) return;
-
-        if (!studios || studios.length === 0) {
-            featuredContainer.innerHTML = '<div class="w-full text-center py-12 text-gray-400 font-bold uppercase tracking-widest text-[10px]">No exclusive sites featured this week</div>';
-            return;
+        const row = document.getElementById('featuredStudiosCarousel');
+        if (!row) return;
+        const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text || '' });
+        row.replaceChildren(...studios.slice(0, 10).map(studio => {
+            const card = make('button', 'featCard'), pic = make('div', 'pic'), txt = make('div', 'txt');
+            card.type = 'button';
+            card.style.cssText = 'padding:0!important;display:block';
+            card.onclick = () => this.showStudioDetails(studio);
+            if (/^https:\/\//.test(studio.image_url || '')) {
+                const img = make('img', 'shot'); img.alt = ''; img.src = studio.image_url; img.loading = 'lazy';
+                img.onerror = () => img.remove(); pic.append(img);
+            }
+            if (studio.is_sample) pic.append(make('span', 'pill text-black', 'Sample listing'));
+            const rate = Number(studio.price ?? studio.hourly_rate);
+            txt.append(make('b', '', studio.name), make('div', 'sub', studio.location || 'Location not listed'),
+                make('div', 'sub', rate > 0 ? window.utils.formatCurrency(rate) + ' per hour' : 'Ask for rate'));
+            card.append(pic, txt);
+            return card;
+        }));
+        if (!studios.length) row.append(make('p', 'sub', 'No studios match yet. Try another category.'));
+        const arrows = [['featuredScrollLeft', -1], ['featuredScrollRight', 1]];
+        for (const [id, dir] of arrows) {
+            const button = document.getElementById(id);
+            if (!button) continue;
+            button.style.display = row.scrollWidth > row.clientWidth + 4 ? '' : 'none';
+            button.onclick = () => row.scrollBy({ left: dir * 600, behavior: 'smooth' });
         }
-
-        featuredContainer.innerHTML = studios.map(studio => this.createFeaturedStudioCard(studio)).join('');
-    }
-
-    createFeaturedStudioCard(studio) {
-        const price = Number(studio.price ?? studio.hourly_rate ?? studio.price_per_hour);
-        const rating = !studio.is_sample && Number(studio.rating) > 0 ? Number(studio.rating).toFixed(1) : (studio.is_sample ? 'Sample' : 'New');
-        const imageUrl = (studio.images && studio.images.length > 0) ? studio.images[0] : (studio.image_url || studio.image || 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80');
-
-        return `
-            <div class="flex-none w-[300px] group cursor-pointer" onclick="window.studiosManager.showStudioDetailsById('${studio.id}')">
-                <div class="relative h-[200px] rounded-2xl overflow-hidden mb-3">
-                    <img src="${imageUrl}" alt="${studio.name}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                    <div class="absolute bottom-3 left-3">
-                        <span class="px-2 py-1 bg-white/90 dark:bg-black/80 backdrop-blur-md rounded-lg text-[9px] font-black uppercase tracking-widest text-gray-900 dark:text-white">
-                            ${price > 0 ? window.utils.formatCurrency(price) + '/hr' : 'Ask for rate'}
-                        </span>
-                    </div>
-                </div>
-                <h4 class="text-sm font-black uppercase tracking-tight text-gray-900 dark:text-white truncate">${studio.name}</h4>
-                <p class="text-[10px] font-bold text-gray-500 uppercase tracking-widest mt-1">${studio.location ? studio.location.split(',')[0] : 'Exclusive Site'}</p>
-            </div>
-        `;
     }
 
     renderStudioModal(studio) {

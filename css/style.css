@@ -985,3 +985,8 @@ body.dark-mode .form-message.error {
         height: 50px;
     }
 }
+
+/* Readable text in both themes */
+html.dark .dawBadge{color:#17181a!important}
+html.dark #subscribe-form button,html.dark .whitepaper-link button{background:#fff!important;color:#000!important}
+.modern-social-button.twitter{background:#0b66a8!important}.modern-social-button.instagram{background:#a8265f!important}.modern-social-button.tweet{background:#0b66a8!important}

@@ -481,207 +481,73 @@ class StudioDashboard {
         }
     }
 
-    loadBookingsDetails() {
-        const bookingsContent = document.getElementById('bookingsContent');
-        if (!bookingsContent) return;
+    // Text goes in through textContent, so guest names cannot inject markup.
+    el(tag, cls, text) { return Object.assign(document.createElement(tag), { className: cls || '', textContent: text ?? '' }); }
 
-        bookingsContent.innerHTML = `
-            <div class="bg-white rounded-lg shadow p-6">
-                <div class="flex justify-between items-center mb-6">
-                    <h2 class="text-xl font-semibold">Recent Bookings</h2>
-                    <div class="flex space-x-2">
-                        <button class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
-                            Export
-                        </button>
-                        <button class="border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50">
-                            Filter
-                        </button>
-                    </div>
-                </div>
-
-                <div class="overflow-x-auto">
-                    ${this.bookingsData && this.bookingsData.length > 0 ? `
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-gray-50">
-                                <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date & Time</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                ${this.bookingsData.map(booking => `
-                                    <tr>
-                                        <!-- ... existing tr content ... -->
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    ` : `
-                        <div id="emptyBookings"></div>
-                    `}
-                </div>
-            </div>
-        `;
-
-        if (!this.bookingsData || this.bookingsData.length === 0) {
-            window.utils.renderEmptyState(
-                document.getElementById('emptyBookings'),
-                'No Bookings Yet',
-                'When artists book your studio, they will appear here.',
-                'fa-calendar-check'
-            );
+    async loadBookingsDetails() {
+        const box = document.getElementById('bookingsContent');
+        if (!box) return;
+        const studioId = await this.getOwnedStudioId();
+        if (!studioId) return;
+        box.replaceChildren(this.el('p', 'dashNote', 'Loading booking requests…'));
+        try {
+            const rows = await db.getStudioBookings(studioId);
+            const list = this.el('div', 'dashList');
+            for (const row of rows) {
+                const card = this.el('article', 'dashCard'), info = this.el('div'), paid = [row.payments].flat()[0]?.status;
+                info.append(this.el('h3', '', row.users?.full_name || row.users?.email || 'Guest'),
+                    this.el('p', '', `${row.booking_date} · ${row.start_time.slice(0, 5)} to ${row.end_time.slice(0, 5)}`),
+                    this.el('p', '', [row.total_cents ? window.payments.money(row.total_cents) : 'No price set', row.status, paid === 'succeeded' ? 'paid online' : ''].filter(Boolean).join(' · ')));
+                if (row.status !== 'canceled' && row.users?.email) info.append(Object.assign(this.el('a', 'dashLink', 'Email guest'), { href: 'mailto:' + encodeURIComponent(row.users.email) }));
+                card.append(info);
+                if (row.status === 'pending') {
+                    const actions = this.el('div', 'dashActions');
+                    for (const [label, status, cls] of [['Confirm', 'confirmed', 'dashGo'], ['Decline', 'canceled', 'dashBtn']]) {
+                        const button = this.el('button', cls, label);
+                        button.onclick = async () => {
+                            actions.querySelectorAll('button').forEach(b => b.disabled = true);
+                            try { await db.answerBooking(row.id, status); await this.loadBookingsDetails(); }
+                            catch { utils.showNotification('Could not update this booking. Please try again.', 'error'); actions.querySelectorAll('button').forEach(b => b.disabled = false); }
+                        };
+                        actions.append(button);
+                    }
+                    card.append(actions);
+                }
+                list.append(card);
+            }
+            box.replaceChildren(this.el('h2', 'dashTitle', 'Booking requests'), rows.length ? list : this.el('p', 'dashNote', 'No requests yet. They will appear here for you to confirm or decline.'));
+        } catch (error) {
+            console.error('Studio bookings:', error);
+            box.replaceChildren(this.el('p', 'dashNote', 'Bookings could not be loaded. Please refresh to try again.'));
         }
     }
 
     async loadFinancialsDetails() {
-        const container = document.getElementById('financialsContent');
-        if (!container) return;
-
+        const box = document.getElementById('financialsContent');
+        if (!box) return;
         const studioId = await this.getOwnedStudioId();
         if (!studioId) return;
-        
-        // Show loading state
-        container.innerHTML = `
-            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm p-8 border dark:border-slate-800 text-center py-12">
-                <div class="animate-spin h-8 w-8 border-b-2 border-black dark:border-white mx-auto mb-4 rounded-full"></div>
-                <p class="text-gray-500 dark:text-gray-400">Loading financial data...</p>
-            </div>
-        `;
-
-        try {
-            const [financials, payouts, studioInfo] = await Promise.all([
-                db.getStudioFinancials(studioId),
-                db.getStudioPayouts(studioId),
-                db.getStudio(studioId)
-            ]);
-
-            this.processAnalytics(financials);
-            this.payoutsData = payouts;
-            this.studioData = studioInfo;
-
-            const isConnected = studioInfo.stripe_onboarding_complete;
-
-            container.innerHTML = `
-                <div class="space-y-6">
-                    <!-- Stripe Status Card -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm p-8 border dark:border-slate-800">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                            <div class="flex items-center space-x-4">
-                                <div class="w-16 h-16 ${isConnected ? 'bg-green-100 dark:bg-green-900/30' : 'bg-blue-100 dark:bg-blue-900/30'} rounded-2xl flex items-center justify-center text-3xl">
-                                    ${isConnected ? '✅' : '💳'}
-                                </div>
-                                <div>
-                                    <h2 class="text-xl font-bold text-gray-900 dark:text-white">Payout Method</h2>
-                                    <p class="text-sm text-gray-500 dark:text-gray-400">
-                                        ${isConnected ? 'Your bank account is linked via Stripe' : 'Coming later'}
-                                    </p>
-                                </div>
-                            </div>
-                            <p class="text-sm font-bold">Online payouts are not available yet. Agree payment directly with your guest.</p>
-                        </div>
-                    </div>
-
-                    <!-- Earnings Grid (Piano Theme) -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-0 rounded-[2rem] overflow-hidden border-4 border-black dark:border-white shadow-2xl">
-                        <!-- Gross Earnings (White Key) -->
-                        <div class="bg-white dark:bg-zinc-900 p-10 border-b md:border-b-0 md:border-r-4 border-black dark:border-white transition-all hover:bg-gray-50 dark:hover:bg-zinc-800 group">
-                            <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] mb-4 group-hover:text-black dark:group-hover:text-white transition-colors">Gross Earnings</label>
-                            <p class="text-5xl font-black text-black dark:text-white tracking-tighter">${utils.formatCurrency(this.analyticsData.totalGross)}</p>
-                            <div class="mt-8 flex items-center text-[10px] font-black uppercase tracking-widest text-gray-400">
-                                <span class="w-2 h-2 rounded-full bg-blue-500 mr-2"></span>
-                                Total Revenue
-                            </div>
-                        </div>
-                        
-                        <!-- Platform Fees (White Key) -->
-                        <div class="bg-white dark:bg-zinc-900 p-10 border-b md:border-b-0 md:border-r-4 border-black dark:border-white transition-all hover:bg-gray-50 dark:hover:bg-zinc-800 group">
-                            <label class="block text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] mb-4 group-hover:text-black dark:group-hover:text-white transition-colors">Platform Fees (10%)</label>
-                            <p class="text-5xl font-black text-red-600 dark:text-red-500 tracking-tighter">-${utils.formatCurrency(this.analyticsData.totalGross * 0.10)}</p>
-                            <div class="mt-8 flex items-center text-[10px] font-black uppercase tracking-widest text-gray-400">
-                                <span class="w-2 h-2 rounded-full bg-red-500 mr-2"></span>
-                                Auto-Deducted
-                            </div>
-                        </div>
-                        
-                        <!-- Available for Payout (Black Key) -->
-                        <div class="bg-black dark:bg-white p-10 transition-all hover:opacity-90 group relative overflow-hidden">
-                            <div class="absolute top-0 right-0 p-4 opacity-10">
-                                <i class="fas fa-piano text-6xl text-white dark:text-black"></i>
-                            </div>
-                            <label class="block text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] mb-4 group-hover:text-white dark:group-hover:text-black transition-colors">Available Payout</label>
-                            <p class="text-5xl font-black text-white dark:text-black tracking-tighter">${utils.formatCurrency(this.analyticsData.netEarnings)}</p>
-                            <div class="mt-8 flex items-center text-[10px] font-black uppercase tracking-widest text-blue-400 dark:text-blue-600">
-                                <span class="w-2 h-2 rounded-full bg-blue-400 dark:bg-blue-600 mr-2 animate-pulse"></span>
-                                Ready to Transfer
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Payout History -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border dark:border-slate-800 overflow-hidden">
-                        <div class="p-8 border-b dark:border-slate-800">
-                            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Payout History</h3>
-                        </div>
-                        <div class="overflow-x-auto">
-                            ${this.payoutsData && this.payoutsData.length > 0 ? `
-                                <table class="min-w-full divide-y dark:divide-slate-800">
-                                    <thead class="bg-gray-50 dark:bg-slate-800/20">
-                                        <tr>
-                                            <th class="px-8 py-4 text-left text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Date</th>
-                                            <th class="px-8 py-4 text-left text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Status</th>
-                                            <th class="px-8 py-4 text-left text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Method</th>
-                                            <th class="px-8 py-4 text-right text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest">Amount</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y dark:divide-slate-800">
-                                        ${this.payoutsData.map(payout => `
-                                            <tr class="hover:bg-gray-50 dark:hover:bg-slate-800/50 transition-colors">
-                                                <td class="px-8 py-5 text-sm text-gray-900 dark:text-gray-200 font-medium">
-                                                    ${utils.formatDate(payout.created_at)}
-                                                </td>
-                                                <td class="px-8 py-5">
-                                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${
-                                                        payout.status === 'paid' ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' :
-                                                        payout.status === 'pending' ? 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400' :
-                                                        'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'
-                                                    }">
-                                                        ${payout.status}
-                                                    </span>
-                                                </td>
-                                                <td class="px-8 py-5 text-sm text-gray-500 dark:text-gray-400">
-                                                    ${payout.payout_method || 'Bank Transfer'}
-                                                </td>
-                                                <td class="px-8 py-5 text-right text-sm font-bold text-gray-900 dark:text-white">
-                                                    ${utils.formatCurrency(payout.amount / 100)}
-                                                </td>
-                                            </tr>
-                                        `).join('')}
-                                    </tbody>
-                                </table>
-                            ` : `
-                                <div class="p-12 text-center">
-                                    <div class="text-4xl mb-4">🏜️</div>
-                                    <p class="text-gray-500 dark:text-gray-400 font-medium">No payouts recorded yet.</p>
-                                    <p class="text-xs text-gray-400 mt-1">Earnings will appear here after your first completed booking.</p>
-                                </div>
-                            `}
-                        </div>
-                    </div>
-                </div>
-            `;
-        } catch (error) {
-            console.error('Error loading financials:', error);
-            container.innerHTML = `
-                <div class="bg-red-50 dark:bg-red-900/20 p-8 rounded-2xl border border-red-100 dark:border-red-900/30 text-center">
-                    <p class="text-red-700 dark:text-red-400 font-bold">Error loading financial data</p>
-                    <button onclick="studioDashboard.loadFinancialsDetails()" class="mt-4 text-sm font-bold underline">Try Again</button>
-                </div>
-            `;
+        box.replaceChildren(this.el('p', 'dashNote', 'Loading payments…'));
+        const card = this.el('article', 'dashCard'), info = this.el('div'), title = this.el('h3', '', 'Get paid online'), note = this.el('p', '', 'Checking your Stripe account…');
+        info.append(title, note); card.append(info);
+        let rows = [];
+        try { rows = await db.getStudioBookings(studioId); } catch (error) { console.error('Payments:', error); }
+        const paid = rows.flatMap(row => [row.payments].flat().filter(p => p?.status === 'succeeded'));
+        const gross = paid.reduce((sum, p) => sum + p.amount, 0), fees = paid.reduce((sum, p) => sum + p.platform_fee, 0);
+        const totals = this.el('div', 'dashTotals');
+        for (const [label, cents] of [['Paid by guests', gross], ['PluggedIn fee', fees], ['Yours', gross - fees]]) {
+            const cell = this.el('div'); cell.append(this.el('span', '', label), this.el('strong', '', window.payments.money(cents))); totals.append(cell);
         }
+        box.replaceChildren(this.el('h2', 'dashTitle', 'Payments'), card, totals);
+        const button = this.el('button', 'dashGo', 'Connect with Stripe');
+        button.onclick = () => window.payments.open(button, 'connect', { studio_id: studioId }, message => { note.textContent = message; });
+        try {
+            const state = await window.payments.call('status', { studio_id: studioId });
+            if (state.ready) { title.textContent = 'Online payment is on'; note.textContent = 'Guests can pay after you confirm a booking. Stripe sends the money to your bank.'; return; }
+            note.textContent = state.details_submitted ? 'Stripe is reviewing your details, or needs something more from you.' : 'Connect a Stripe account so guests can pay you by card. Stripe asks for your bank and identity details, and PluggedIn never sees them.';
+            if (state.details_submitted) button.textContent = 'Continue on Stripe';
+            card.append(button);
+        } catch (error) { note.textContent = error.message; }
     }
 
     loadAnalyticsDetails() {

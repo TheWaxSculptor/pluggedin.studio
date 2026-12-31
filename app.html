@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="js/theme.js?v=launch3"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="canonical" href="https://pluggedin.studio/app">
     
@@ -43,7 +44,7 @@
     }
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch2">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch3">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon/dark/favicon-96x96.png">
     <link rel="manifest" href="site.webmanifest">
     
@@ -708,20 +709,16 @@
 
     <!-- Scripts -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        if (window.tailwind && window.tailwindConfig) {
-            tailwind.config = window.tailwindConfig;
-        }
-    </script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
     <!-- Supabase Configuration -->
-    <script src="js/config.js?v=launch2"></script>
-    <script src="js/webapp-utils.js?v=launch2"></script>
-    <script src="js/webapp-supabase.js?v=launch2"></script>
-    <script src="js/webapp-auth.js?v=launch2"></script>
-    <script src="js/session-planner.js?v=launch2"></script>
-    <script src="js/webapp-booking.js?v=launch2"></script>
-    <script src="js/webapp-studios.js?v=launch2"></script>
-    <script src="js/features.bundle.js?v=launch2"></script>
+    <script src="js/config.js?v=launch3"></script>
+    <script src="js/webapp-utils.js?v=launch3"></script>
+    <script src="js/webapp-supabase.js?v=launch3"></script>
+    <script src="js/webapp-auth.js?v=launch3"></script>
+    <script src="js/session-planner.js?v=launch3"></script>
+    <script src="js/webapp-booking.js?v=launch3"></script>
+    <script src="js/webapp-studios.js?v=launch3"></script>
+    <script src="js/features.bundle.js?v=launch3"></script>
 
     <!-- Register Modal -->
     <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-start sm:items-center justify-center z-[4000] hidden overflow-y-auto pt-10 sm:pt-0 pb-10">
@@ -1338,7 +1335,7 @@
             }
         });
     </script>
-    <script src="js/script.js?v=launch2"></script>
+    <script src="js/script.js?v=launch3"></script>
     <!-- Mobile Bottom Navigation (hidden until signed in) -->
     <nav class="mobile-bottom-nav hidden" id="mobileBottomNav">
         <a href="app.html" class="mobile-nav-item active" aria-label="Explore Studios">

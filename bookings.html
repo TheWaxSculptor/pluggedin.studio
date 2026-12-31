@@ -2,10 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="js/theme.js?v=launch3"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Bookings - PluggedIn</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch2">
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -55,6 +57,7 @@
             border-bottom-color: #fff;
         }
     </style>
+<style>.dark #totalSpent{color:#000!important}html.dark body main .bg-red-100,html.dark body main .bg-red-100 :not(svg,path){color:#b91c1c!important}html.dark body main .bg-blue-100,html.dark body main .bg-blue-100 :not(svg,path){color:#1d4ed8!important}</style>
 </head>
 <body class="bg-white dark:bg-black min-h-screen text-black dark:text-white transition-colors duration-300">
     <!-- Header Navigation -->
@@ -122,8 +125,8 @@
                 <div class="absolute top-0 right-0 p-4 opacity-10">
                     <i class="fas fa-piano text-6xl text-white dark:text-black"></i>
                 </div>
-                <label class="block text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] mb-4 group-hover:text-white dark:group-hover:text-black transition-colors">Investment</label>
-                <p class="text-5xl font-black text-white dark:text-black tracking-tighter" id="totalSpent">$0</p>
+                <label class="block text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] mb-4 group-hover:text-white dark:group-hover:text-black transition-colors">All requests</label>
+                <p class="text-5xl font-black text-white dark:text-black tracking-tighter" id="totalSpent">0</p>
             </div>
         </div>
 
@@ -224,8 +227,10 @@
     </div>
 
     <!-- Scripts -->
-    <script src="js/webapp-supabase.js?v=launch2"></script>
-    <script src="js/webapp-auth.js?v=launch2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js?v=launch3"></script>
+    <script src="js/webapp-supabase.js?v=launch3"></script>
+    <script src="js/webapp-auth.js?v=launch3"></script>
     <script>
         // Booking management functionality
         class BookingManager {
@@ -281,52 +286,39 @@
 
             async loadBookings() {
                 try {
-                    // Load bookings from Supabase
-                    this.bookings = await window.db.getBookings();
-                    
-                    // Show success message if we have real data
-                    if (this.bookings.length > 0) {
-                        this.showSuccess(`✅ Loaded ${this.bookings.length} bookings from your database!`);
-                    } else {
-                        this.showInfo('ℹ️ No bookings found. Your real bookings will appear here once users start booking your studios.');
+                    await window.DB_READY;
+                    const { data: { session } } = await window.supabaseClient.auth.getSession();
+                    if (!session) {
+                        this.bookings = [];
+                        this.renderBookings();
+                        this.showInfo('Sign in to see your bookings.');
+                        return;
                     }
-                    
+                    const rows = await window.db.getUserBookings(session.user.id);
+                    const clean = value => String(value ?? '').replace(/[<>"]/g, '');
+                    this.bookings = rows.map(row => {
+                        const [h1, m1] = row.start_time.split(':').map(Number), [h2, m2] = row.end_time.split(':').map(Number);
+                        const minutes = (h2 * 60 + m2 - h1 * 60 - m1 + 1440) % 1440;
+                        return {
+                            id: row.id,
+                            studioName: clean(row.studios?.name || 'Studio'),
+                            studioImage: 'PluggedIn_Studio_Light.png',
+                            location: clean(row.studios?.location),
+                            date: row.booking_date,
+                            time: row.start_time.slice(0, 5) + '-' + row.end_time.slice(0, 5),
+                            duration: minutes / 60 + ' hours',
+                            price: 'Set by studio',
+                            status: row.status,
+                            equipment: [],
+                            notes: ''
+                        };
+                    });
                     this.renderBookings();
                 } catch (error) {
                     console.error('Error loading bookings:', error);
-                    this.showError('Failed to load bookings from database. Using sample data for demonstration.');
-                    
-                    // Fallback to sample data that matches your real studios
-                    this.bookings = [
-                        {
-                            id: '1',
-                            studioName: 'Soundwave Studios',
-                            studioImage: 'https://via.placeholder.com/80x80?text=SW',
-                            date: '2024-01-15',
-                            time: '14:00-18:00',
-                            duration: '4 hours',
-                            price: '$300',
-                            status: 'confirmed',
-                            location: 'Brooklyn, NY',
-                            equipment: ['Neumann TLM 103', 'Universal Audio Apollo x8', 'Adam Audio A7V'],
-                            notes: 'Professional recording session'
-                        },
-                        {
-                            id: '2',
-                            studioName: 'Platinum Sound',
-                            studioImage: 'https://via.placeholder.com/80x80?text=PS',
-                            date: '2024-01-20',
-                            time: '10:00-14:00',
-                            duration: '4 hours',
-                            price: '$780',
-                            status: 'pending',
-                            location: 'Manhattan, NY',
-                            equipment: ['SSL AWS 900+', 'Neumann U87', 'Universal Audio 1176'],
-                            notes: 'Premium recording with SSL console'
-                        }
-                    ];
-                    
+                    this.bookings = [];
                     this.renderBookings();
+                    this.showError('Your bookings could not be loaded. Please refresh to try again.');
                 }
             }
 
@@ -354,7 +346,7 @@
                     case 'pending':
                         return this.bookings.filter(b => b.status === 'pending');
                     case 'cancelled':
-                        return this.bookings.filter(b => b.status === 'cancelled');
+                        return this.bookings.filter(b => b.status === 'canceled');
                     default:
                         return this.bookings;
                 }
@@ -500,16 +492,14 @@
                 const stats = {
                     confirmed: this.bookings.filter(b => b.status === 'confirmed').length,
                     pending: this.bookings.filter(b => b.status === 'pending').length,
-                    completed: this.bookings.filter(b => b.status === 'completed').length,
-                    totalSpent: this.bookings
-                        .filter(b => b.status === 'completed')
-                        .reduce((total, booking) => total + parseInt(booking.price.replace('$', '').replace(',', '')), 0)
+                    completed: this.bookings.filter(b => (b.status === 'completed' || (b.status === 'confirmed' && b.date < new Date().toISOString().slice(0, 10)))).length,
+                    total: this.bookings.length
                 };
 
                 document.getElementById('confirmedCount').textContent = stats.confirmed;
                 document.getElementById('pendingCount').textContent = stats.pending;
                 document.getElementById('completedCount').textContent = stats.completed;
-                document.getElementById('totalSpent').textContent = `$${stats.totalSpent.toLocaleString()}`;
+                document.getElementById('totalSpent').textContent = stats.total;
             }
 
             showSuccess(message) {

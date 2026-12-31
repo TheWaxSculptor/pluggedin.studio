@@ -163,68 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    // Theme Management
-    const themeToggle = document.getElementById('themeToggle');
-    const htmlElement = document.documentElement;
-    const body = document.body;
-
-    function applyThemeUI(isDark) {
-        // Update favicons based on theme
-        const themeFolder = isDark ? 'dark' : 'light';
-        document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(link => {
-            const sizes = link.getAttribute('sizes');
-            if (sizes) {
-                link.href = `favicon/${themeFolder}/apple-icon-${sizes}.png`;
-            } else {
-                link.href = `favicon/${themeFolder}/apple-icon.png`;
-            }
-        });
-    }
-
-    // Initialize Theme (immediately apply state from storage/browser)
-    function initTheme() {
-        const savedTheme = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        const isDark = savedTheme === 'dark' || (!savedTheme && prefersDark);
-        
-        if (isDark) {
-            htmlElement.classList.add('dark');
-        } else {
-            htmlElement.classList.remove('dark');
-        }
-        applyThemeUI(isDark);
-    }
-
-    if (themeToggle) {
-        themeToggle.addEventListener('click', () => {
-            const isDark = htmlElement.classList.toggle('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-            applyThemeUI(isDark);
-        });
-    }
-    
-    // Run initialization
-    initTheme();
-
-    // Function to update favicons based on theme
-    function updateFavicons(isDarkMode) {
-        const themeFolder = isDarkMode ? 'dark' : 'light';
-        const favicon = document.querySelector('link[rel="icon"]');
-        if (favicon) {
-            favicon.href = `favicon/${themeFolder}/apple-icon.png`;
-        }
-        
-        const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
-        if (appleIcon) {
-            appleIcon.href = `favicon/${themeFolder}/apple-icon.png`;
-        }
-        
-        document.querySelectorAll('link[rel="apple-touch-icon"][sizes]').forEach(link => {
-            const size = link.getAttribute('sizes');
-            link.href = `favicon/${themeFolder}/apple-icon-${size}.png`;
-        });
-    }
-    
     // Handle subscription form with improved validation
     const subscribeForm = document.getElementById('subscribe-form');
     const successMessage = document.getElementById('success-message');

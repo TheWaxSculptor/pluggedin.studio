@@ -2,10 +2,13 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <script src="js/theme.js?v=launch3"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
     <title>PluggedIn Studio | Whitepaper v2.0</title>
     <meta name="description" content="Technical whitepaper for PluggedIn Studio - The monochromatic ecosystem for the modern recording industry.">
-    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch2">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -214,7 +217,7 @@
             </a>
             <div class="flex items-center space-x-8">
                 <a href="app.html" class="text-xs font-black uppercase tracking-widest opacity-60 hover:opacity-100 transition-opacity">Explore</a>
-                <button onclick="toggleTheme()" class="w-10 h-10 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
+                <button id="themeToggle" type="button" class="w-10 h-10 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition-all">
                     <i class="fas fa-moon"></i>
                 </button>
             </div>
@@ -339,17 +342,6 @@
         </footer>
     </div>
 
-    <script>
-        function toggleTheme() {
-            document.documentElement.classList.toggle('dark');
-            const isDark = document.documentElement.classList.contains('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        }
-
-        // Init theme
-        if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        }
-    </script>
+    
 </body>
 </html>

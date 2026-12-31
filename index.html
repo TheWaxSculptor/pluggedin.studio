@@ -4,6 +4,7 @@
     <!-- GitHub Pages Fix -->
     <base href="/">
     <meta charset="UTF-8">
+    <script src="js/theme.js?v=launch3"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="canonical" href="https://pluggedin.studio/">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -61,19 +62,7 @@
     }
     </script>
     
-    <script>
-        // Theme and UI Configuration (Extreme Early Execution to prevent flash)
-        (function() {
-            const theme = localStorage.getItem('theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const isDark = theme === 'dark' || (!theme && prefersDark);
-            if (isDark) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        })();
-    </script>
+    
     
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image">
@@ -93,11 +82,11 @@
     <meta name="msapplication-TileImage" content="favicon/light/ms-icon-144x144.png">
     <meta name="theme-color" content="#ffffff">
     
-    <link rel="stylesheet" href="css/style.css?v=launch2">
+    <link rel="stylesheet" href="css/style.css?v=launch3">
     <link rel="stylesheet" href="css/whitepaper.css?v=1.0">
     <link rel="stylesheet" href="css/modal.css?v=1.0">
-    <link rel="stylesheet" href="css/button-fixes.css?v=launch2">
-    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch2">
+    <link rel="stylesheet" href="css/button-fixes.css?v=launch3">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch3">
     
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -214,6 +203,7 @@
 .dawPick input{width:18px!important;height:18px;margin:0}.dawBadge{display:inline-flex;align-items:center;gap:7px;background:#fff;color:#17181a;border:1px solid #dedfe4;border-radius:9px;padding:5px 10px 5px 6px;font:600 14px system-ui}
 .dawPick:has(input:checked) .dawBadge{border-color:#244ed8;box-shadow:0 0 0 2px #244ed8}
 nav a{white-space:nowrap}@media(max-width:520px){nav a[href="marketplace.html"]{display:none}}
+.container>nav+h1{margin-top:44px!important}
 .dawField{border:0;padding:0}.dawField legend{font-weight:600;margin-bottom:10px}
 .formNote{font-size:14px;line-height:1.55;margin:4px 0 16px;text-align:left}.agree{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:15px;margin-bottom:20px}
 .agree input{width:20px!important;height:20px;flex:none;margin-top:1px}.agree a{text-decoration:underline}.hp{position:absolute;left:-9999px}
@@ -543,9 +533,9 @@ nav a{white-space:nowrap}@media(max-width:520px){nav a[href="marketplace.html"]{
     </div>
     
     <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-    <script src="js/config.js?v=launch2"></script>
-    <script src="js/session-planner.js?v=launch2"></script>
-    <script src="js/script.js?v=launch2"></script>
+    <script src="js/config.js?v=launch3"></script>
+    <script src="js/session-planner.js?v=launch3"></script>
+    <script src="js/script.js?v=launch3"></script>
 
     <!-- GitHub Pages Fix Script -->
     <script>

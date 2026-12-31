@@ -811,25 +811,6 @@ body.dark-mode {
     color: #ffffff !important;
 }
 
-/* Theme Icon Swapping (CSS-driven to prevent flicker) */
-#themeToggle .fa-sun {
-    display: none;
-    color: #facc15; /* Yellow-400 */
-}
-
-#themeToggle .fa-moon {
-    display: inline-block;
-    color: #f8f9fa;
-}
-
-.dark #themeToggle .fa-sun {
-    display: inline-block;
-}
-
-.dark #themeToggle .fa-moon {
-    display: none;
-}
-
 /* Landing page logo styles */
 .landing-logo {
     width: auto;

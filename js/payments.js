@@ -3,7 +3,7 @@ window.payments = {
     async call(action, details = {}) {
         const { data, error } = await window.supabaseClient.functions.invoke('payments', { body: { action, ...details } });
         if (!error) return data;
-        let message = 'Payments are unavailable right now. Please try again.';
+        let message = 'Online payment is not switched on yet. Agree payment directly with your guest for now.';
         try { message = (await error.context.json()).error || message; } catch {}
         throw new Error(message);
     },

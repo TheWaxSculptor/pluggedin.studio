@@ -378,7 +378,7 @@ class StudioDashboard {
             
             const studioId = this.studioData.id;
             const fileExt = file.name.split('.').pop();
-            const filePath = `studio-${studioId}/${Math.random()}.${fileExt}`;
+            const filePath = `studio-${studioId}/${crypto.randomUUID()}.${fileExt}`;
             
             const publicUrl = await db.uploadFile('studio-pictures', filePath, file);
             

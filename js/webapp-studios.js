@@ -448,7 +448,7 @@ class StudiosManager {
                 // Try to fetch full details, but don't block modal if it fails
                 if (db && typeof db.getStudio === 'function') {
                     const fullDetails = await db.getStudio(studio.id);
-                    if (fullDetails) studioToRender = fullDetails;
+                    if (fullDetails) studioToRender = { ...fullDetails, is_sample: studio.is_sample };
                 }
             } catch (fetchError) {
                 console.warn('Could not fetch full details, rendering partial:', fetchError);

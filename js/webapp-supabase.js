@@ -220,7 +220,9 @@ Object.assign(window.db, {
             throw error;
         }
         
-        return (data || []).filter(studio => studio.is_active !== false)
+        // Until the is_sample column exists, treat every seeded studio except the one real signup as a sample.
+        const seeded = studio => studio.is_sample ?? (studio.created_at < '2026-05' && studio.id !== '7c2d58dc-0f6b-4434-8545-48d62febaa7d');
+        return (data || []).map(studio => ({ ...studio, is_sample: seeded(studio) })).filter(studio => studio.is_active !== false)
             .sort((a, b) => Number(!!a.is_sample) - Number(!!b.is_sample));
     },
     

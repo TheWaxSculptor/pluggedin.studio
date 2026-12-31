@@ -9,9 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
     button.disabled = true;
     const label = (id, value) => { if (byId(id)) byId(id).textContent = value; };
     function show(studios) {
-        const [studio, ...others] = studios.filter(s => s.id && s.name && Number(s.price ?? s.hourly_rate) > 0);
+        const [studio, ...others] = studios.filter(s => s.id && s.name && !s.is_sample && Number(s.price ?? s.hourly_rate) > 0);
         list.replaceChildren();
-        label('featuredStudioName', studio?.name || 'No studios available');
+        label('featuredStudioName', studio?.name || 'No bookable studios here yet');
         label('featuredStudioDesc', studio?.description || '');
         if (studio) {
             const row = document.createElement('div');
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (src) { photo.src = src; photo.alt = studio.name; }
         button.disabled = !studio;
         button.onclick = studio ? () => window.studiosManager.initiateBooking(studio) : null;
-        panel.textContent = studio ? 'Choose a date, start time and duration in the request form. The studio will confirm your session.' : 'Try another search or check back later.';
+        panel.textContent = studio ? 'Choose a date, start time and duration in the request form. The studio will confirm your session.' : 'Sample listings cannot be booked. Try another search, or list your own studio.';
         for (const item of others.slice(0,3)) {
             const choice = document.createElement('button');
             choice.className = 'p-5 text-left rounded-xl border hover:underline';

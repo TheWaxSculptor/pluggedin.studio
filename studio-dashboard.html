@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <script src="js/theme.js?v=launch7"></script>
+    <script src="js/theme.js?v=launch8"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Studio Owner Dashboard - PluggedIn</title>
     <meta name="description" content="Manage your recording studio, track bookings, and sync your professional calendar with PluggedIn Studio's owner dashboard.">
@@ -20,7 +20,7 @@
     <meta property="twitter:title" content="Studio Owner Dashboard - PluggedIn">
     <meta property="twitter:description" content="Manage your recording studio, track bookings, and sync your professional calendar with PluggedIn Studio's owner dashboard.">
     <meta property="twitter:image" content="https://pluggedin.studio/PluggedIn_Studio_Light.png">
-    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch7">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch8">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon/dark/favicon-96x96.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon/dark/favicon-96x96.png">
     <link rel="apple-touch-icon" href="favicon/light/apple-icon-180x180.png">
@@ -112,7 +112,15 @@
     </style>
     
 <style>.dawRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-size:13px}.dawBadge{display:inline-flex;align-items:center;padding:4px 9px 4px 5px;gap:6px;background:#fff;color:#17181a;border:1px solid #dedfe4;border-radius:9px;font:600 12px/1.3 system-ui;white-space:nowrap}.dawBadge img{display:block;width:24px;height:24px;object-fit:cover;border-radius:6px}.dawBadge img[src$="studio-one.png"]{object-fit:cover;object-position:center;clip-path:inset(0 round 6px)}.dawPick{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.dawPick input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:#2457da}.dawPick:has(:checked) .dawBadge{border-color:#2457da;background:#ecf2ff}
-</style></head>
+</style><style>
+.dashTitle{font-size:24px;font-weight:750;margin-bottom:16px}.dashNote{padding:24px;color:#555963}.dashList{display:grid;gap:12px}
+.dashCard{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e1e2e8;border-radius:16px;padding:20px;margin-bottom:12px}
+.dashCard h3{font-size:18px;font-weight:700}.dashCard p{color:#555963;font-size:15px;margin-top:3px;max-width:60ch}.dashLink{text-decoration:underline;font-size:15px}
+.dashActions{display:flex;gap:10px}.dashGo,.dashBtn{padding:12px 20px!important;border-radius:11px;font-weight:700}.dashGo{background:#244ed8;color:#fff}.dashBtn{border:1px solid #c9cbd3}
+.dashTotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.dashTotals>div{border:1px solid #e1e2e8;border-radius:16px;padding:18px}.dashTotals span{display:block;font-size:14px}.dashTotals strong{font-size:26px}
+.dark .dashCard{background:#141519;border-color:#2e3038}.dark .dashTotals>div{border-color:#2e3038}.dark .dashCard p,.dark .dashNote{color:#b9bcc7!important}
+</style>
+</head>
     <body class="bg-gray-50 dark:bg-black min-h-screen text-gray-900 dark:text-gray-100 transition-colors duration-300">
     <!-- Navigation -->
     <!-- Navigation -->
@@ -396,14 +404,15 @@
 
     <!-- Scripts -->
     <!-- Web App Config & Utils -->
-    <script src="js/config.js?v=launch7"></script>
-    <script src="js/webapp-utils.js?v=launch7"></script>
-    <script src="js/webapp-supabase.js?v=launch7"></script>
-    <script src="js/webapp-auth.js?v=launch7"></script>
-    <script src="js/session-planner.js?v=launch7"></script>
-    <script src="js/studio-dashboard.js?v=launch7"></script>
-    <script src="js/calendar-backend.js?v=launch7"></script>
-    <script src="js/calendar-integrations.js?v=launch7"></script>
+    <script src="js/config.js?v=launch8"></script>
+    <script src="js/webapp-utils.js?v=launch8"></script>
+    <script src="js/webapp-supabase.js?v=launch8"></script>
+    <script src="js/webapp-auth.js?v=launch8"></script>
+    <script src="js/session-planner.js?v=launch8"></script>
+    <script src="js/payments.js?v=pay1"></script>
+    <script src="js/studio-dashboard.js?v=launch8"></script>
+    <script src="js/calendar-backend.js?v=launch8"></script>
+    <script src="js/calendar-integrations.js?v=launch8"></script>
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-bottom-nav">
         <a href="app.html" class="mobile-nav-item" aria-label="Explore Studios">

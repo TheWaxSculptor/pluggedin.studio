@@ -346,7 +346,7 @@ Object.assign(window.db, {
             .from(bookingTable)
             .select(`
                 *,
-                ${studioTable}(name, location)
+                ${studioTable}(name, location, accepts_payments), payments(status)
             `)
             .eq('user_id', userId)
             .order('start_time', { ascending: false });
@@ -354,6 +354,19 @@ Object.assign(window.db, {
         return data;
     },
     
+    async getStudioBookings(studioId) {
+        const { data, error } = await supabaseClient.from('bookings')
+            .select('*, users(full_name, email), payments(status, amount, platform_fee, paid_at)')
+            .eq('studio_id', studioId).order('booking_date', { ascending: false }).order('start_time');
+        if (error) throw error;
+        return data;
+    },
+
+    async answerBooking(id, status) {
+        const { error } = await supabaseClient.from('bookings').update({ status }).eq('id', id).eq('status', 'pending');
+        if (error) throw error;
+    },
+
     // User profile
     async getUserProfile(userId) {
         const tableName = getTableName('users');

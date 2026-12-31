@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <script src="js/theme.js?v=launch7"></script>
+    <script src="js/theme.js?v=launch8"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Bookings - PluggedIn</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class' };</script>
-    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch7">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch8">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -57,7 +57,7 @@
             border-bottom-color: #fff;
         }
     </style>
-<style>.dark .bg-black.dark\:bg-white label{color:#4b5563!important}.dark #totalSpent{color:#000!important}html.dark body main .bg-red-100,html.dark body main .bg-red-100 span:not(#_){color:#b91c1c!important}html.dark body main .bg-blue-100,html.dark body main .bg-blue-100 span:not(#_){color:#1d4ed8!important}</style>
+<style>.payBtn{background:#244ed8;color:#fff;font-weight:700;padding:13px 22px!important;border-radius:12px}.payBtn:disabled{opacity:.6}.paidTag{background:#d8f5e1;color:#14532d!important;font-weight:700;font-size:14px;text-align:center;padding:6px 14px;border-radius:20px}.dark .bg-black.dark\:bg-white label{color:#4b5563!important}.dark #totalSpent{color:#000!important}html.dark body main .bg-red-100,html.dark body main .bg-red-100 span:not(#_){color:#b91c1c!important}html.dark body main .bg-blue-100,html.dark body main .bg-blue-100 span:not(#_){color:#1d4ed8!important}</style>
 </head>
 <body class="bg-white dark:bg-black min-h-screen text-black dark:text-white transition-colors duration-300">
     <!-- Header Navigation -->
@@ -228,9 +228,10 @@
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/config.js?v=launch7"></script>
-    <script src="js/webapp-supabase.js?v=launch7"></script>
-    <script src="js/webapp-auth.js?v=launch7"></script>
+    <script src="js/config.js?v=launch8"></script>
+    <script src="js/webapp-supabase.js?v=launch8"></script>
+    <script src="js/payments.js?v=pay1"></script>
+    <script src="js/webapp-auth.js?v=launch8"></script>
     <script>
         // Booking management functionality
         class BookingManager {
@@ -307,13 +308,16 @@
                             date: row.booking_date,
                             time: row.start_time.slice(0, 5) + '-' + row.end_time.slice(0, 5),
                             duration: minutes / 60 + ' hours',
-                            price: 'Set by studio',
+                            price: row.total_cents ? window.payments.money(row.total_cents) : 'Ask the studio',
+                            payment: [row.payments].flat()[0]?.status || null,
+                            canPay: row.status === 'confirmed' && row.total_cents >= 50 && row.studios?.accepts_payments === true && !['succeeded', 'refunded', 'partially_refunded'].includes([row.payments].flat()[0]?.status),
                             status: row.status,
                             equipment: [],
                             notes: ''
                         };
                     });
                     this.renderBookings();
+                    if (new URLSearchParams(location.search).has('paid')) this.showSuccess('Thank you. Your payment shows as Paid here once Stripe confirms it, usually within a minute.');
                 } catch (error) {
                     console.error('Error loading bookings:', error);
                     this.bookings = [];
@@ -382,7 +386,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="w-full md:w-auto">
+                            <div class="w-full md:w-auto flex flex-col gap-2">
+                                ${booking.canPay ? `<button class="payBtn" onclick="event.stopPropagation(); window.payments.open(this, 'checkout', { booking_id: '${booking.id}' }, m => bookingManager.showError(m))">Pay ${booking.price}</button>` : ''}
+                                ${booking.payment === 'succeeded' ? '<span class="paidTag">Paid</span>' : booking.payment?.includes('refunded') ? '<span class="paidTag">Refunded</span>' : ''}
                                 <button class="w-full md:w-auto px-8 py-3 border border-black dark:border-white rounded-xl font-black text-[10px] uppercase tracking-widest group-hover:bg-black dark:group-hover:bg-white group-hover:text-white dark:group-hover:text-black transition-all">
                                     Manage Session
                                 </button>

@@ -3022,3 +3022,4 @@ html.dark .featCard .sub{color:#b3b6c1!important}
 #activeTagsContainer.hidden{display:none!important}
 html.dark details .bg-white,html.dark details summary{color:#fff}
 .pianoWhites input[type=number]{-moz-appearance:textfield;appearance:textfield}.pianoWhites input[type=number]::-webkit-inner-spin-button{display:none}
+html.dark .dashboard-tab.active,html.dark .dashboard-tab.active span:not(#_){color:#000!important}html.dark .dashboard-tab.active{background:#fff!important}

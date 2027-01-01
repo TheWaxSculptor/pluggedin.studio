@@ -7,7 +7,7 @@
     <title>My Bookings - PluggedIn</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>tailwind.config = { darkMode: 'class' };</script>
-    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch13">
+    <link rel="stylesheet" href="css/pluggedin.bundle.css?v=launch14">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -66,8 +66,8 @@
             <div class="flex justify-between items-center h-20 md:h-24">
                 <div class="flex items-center gap-8">
                     <a href="app.html" class="flex items-center group">
-                        <img src="PluggedIn_Studio_Light.png" alt="PluggedIn" class="logo-light h-8 w-auto dark:hidden transition-transform group-hover:scale-105">
-                        <img src="PluggedIn_Studio_Dark.png" alt="PluggedIn" class="logo-dark h-8 w-auto hidden dark:block transition-transform group-hover:scale-105">
+                        <img src="PluggedIn_Studio_Light.png?v=2" alt="PluggedIn" class="logo-light h-8 w-auto dark:hidden transition-transform group-hover:scale-105">
+                        <img src="PluggedIn_Studio_Dark.png?v=2" alt="PluggedIn" class="logo-dark h-8 w-auto hidden dark:block transition-transform group-hover:scale-105">
                         <span class="ml-3 text-xl font-black tracking-tighter uppercase hidden sm:block">PluggedIn</span>
                     </a>
                 </div>
@@ -303,7 +303,7 @@
                         return {
                             id: row.id,
                             studioName: clean(row.studios?.name || 'Studio'),
-                            studioImage: 'PluggedIn_Studio_Light.png',
+                            studioImage: 'PluggedIn_Studio_Share.png',
                             location: clean(row.studios?.location),
                             date: row.booking_date,
                             time: row.start_time.slice(0, 5) + '-' + row.end_time.slice(0, 5),

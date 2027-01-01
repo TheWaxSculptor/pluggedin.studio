@@ -3023,3 +3023,16 @@ html.dark .featCard .sub{color:#b3b6c1!important}
 html.dark details .bg-white,html.dark details summary{color:#fff}
 .pianoWhites input[type=number]{-moz-appearance:textfield;appearance:textfield}.pianoWhites input[type=number]::-webkit-inner-spin-button{display:none}
 html.dark .dashboard-tab.active,html.dark .dashboard-tab.active span:not(#_){color:#000!important}html.dark .dashboard-tab.active{background:#fff!important}
+
+/* Logo never squashes or collapses in a tight phone header */
+.logo-light, .logo-dark { max-width: none !important; flex: none; object-fit: contain; }
+nav div:has(> .logo-light), nav a:has(> .logo-light), nav div:has(> a > .logo-light) { flex: none; }
+@media (max-width: 480px) {
+    nav .justify-between:has(.logo-light) { gap: 10px; }
+    nav .justify-between:has(.logo-light) > .space-x-6 > * + *,
+    nav .justify-between:has(.logo-light) > .space-x-4 > * + * { margin-left: 10px !important; }
+    nav .justify-between:has(.logo-light) a { white-space: nowrap; }
+    nav .justify-between:has(.logo-light) > :last-child > a { padding-left: 4px !important; padding-right: 4px !important; }
+    nav .justify-between:has(.logo-light) > :last-child > button:not(#themeToggle) { padding-left: 10px !important; padding-right: 10px !important; }
+    nav .justify-between:has(.logo-light) .phone-hide, nav .justify-between:has(.logo-light) #searchBtn { display: none !important; }
+}
